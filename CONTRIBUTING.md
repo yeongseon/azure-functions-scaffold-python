@@ -12,6 +12,22 @@ Issues labeled `good first issue` or `help wanted`, and issues assigned to or ac
 - Maintainers are available to answer questions, confirm assignments, run protected verification, review and merge contributor PRs. They may change a reservation only through a **documented, issue-specific decision**, after coordinating any active contributor handoff; claims are not automatically expired.
 - See [AGENTS.md — Contributor-reserved issues](AGENTS.md#contributor-reserved-issues) for the full owner/agent workflow. Required CI, review and release rules remain unchanged.
 
+### Small docs-only corrections vs. changes that need an issue
+
+**Decision:** A small, self-contained docs-only correction (such as a typo, broken link, or stale example in `README.md` or `docs/`) **may go straight to a pull request** without opening an issue first, provided it does not overlap an existing open issue, claimed work, or open PR. Changes that alter CLI behavior, generated project templates, or public contracts still start with an issue.
+
+**Minimal steps for a direct docs-only PR:**
+
+1. Search open issues (`good first issue`, `help wanted`, assigned or claimed) and open PRs so reserved or in-progress work stays discoverable and is not duplicated.
+2. Branch from `main` with a `docs/` prefix (for example, `docs/fix-readme-typo`).
+3. Make the focused edit and verify formatting or links locally (for example, `git diff --check`).
+4. Open the PR with a `docs:` title, fill in `.github/PULL_REQUEST_TEMPLATE.md`, and put `None` (or the existing issue number if one exists) under `## Related Issues`.
+
+**Walkthroughs:**
+
+- **Trivial correction (straight to PR):** You spot a typo in `README.md`. Confirm no open issue or PR already covers that section, create `docs/fix-readme-typo` from `main`, fix the typo, and open a PR titled `docs(readme): fix typo in quickstart` with `git diff --check` noted under `## Validation` and `None` under `## Related Issues`.
+- **Change requiring an issue first:** You want to change a Jinja template under `src/azure_functions_scaffold/templates/` so newly generated projects use a different default. Open (or claim) an issue first so scope, compatibility, and golden-fixture impact are visible before coding, run the relevant checks (`make test`, `make lint`, `make typecheck`), and link `Closes #<issue>` in the PR body.
+
 ## Local development quickstart
 
 Local development requires Python 3.11 through 3.14, matching the
