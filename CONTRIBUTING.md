@@ -18,7 +18,7 @@ Issues labeled `good first issue` or `help wanted`, and issues assigned to or ac
 
 **Minimal steps for a direct docs-only PR:**
 
-1. Search open issues (`good first issue`, `help wanted`, assigned or claimed) and open PRs so reserved or in-progress work stays discoverable and is not duplicated.
+1. Search all open issues (including `good first issue`, `help wanted`, assigned, and claimed issues) and open PRs so any overlapping, reserved, or in-progress work stays discoverable and is not duplicated.
 2. Branch from `main` with a `docs/` prefix (for example, `docs/fix-readme-typo`).
 3. Make the focused edit and verify formatting or links locally (for example, `git diff --check`).
 4. Open the PR with a `docs:` title, fill in `.github/PULL_REQUEST_TEMPLATE.md`, and put `None` (or the existing issue number if one exists) under `## Related Issues`.

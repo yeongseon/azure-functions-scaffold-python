@@ -54,7 +54,7 @@ Apply the same review standards to human-authored changes and code produced
 with OpenCode, Codex, Claude Code, ChatGPT, Copilot or any other agent.
 There is **no required AI-specific design, code review or approval route**.
 
-1. Submit a focused, issue-linked PR with appropriate tests, docs and risks.
+1. Submit a focused, issue-linked PR with appropriate tests, docs and risks (or, for the narrow small docs-only correction exception in `CONTRIBUTING.md#small-docs-only-corrections-vs-changes-that-need-an-issue`, put `None` under `## Related Issues`).
 2. Use **GitHub CI** required checks on the final relevant PR head as the
    authoritative validation record; local checks are useful but optional.
    Preserve coverage thresholds, documentation, security, Azure integration
