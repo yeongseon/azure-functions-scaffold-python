@@ -27,7 +27,7 @@
 
 ## Related Issues
 
-<!-- Link to related issues: Closes #123 -->
+<!-- Link to related issues: Closes #123 (or `None` when the narrow small docs-only correction exception in CONTRIBUTING.md applies) -->
 
 ### Breaking-change impact (only if applicable)
 
