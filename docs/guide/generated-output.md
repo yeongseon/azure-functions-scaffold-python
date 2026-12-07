@@ -13,11 +13,17 @@ timer, queue, blob, servicebus, eventhub, cosmosdb, durable, ai, and langgraph.
     faithful to what the CLI produces. See [Templates](templates.md) for the command and use case
     behind each template, and the [CLI Reference](../reference/cli.md) for full command options.
 
+    The nine Blueprint template inventories were rechecked with PyPI 0.9.1,
+    Python 3.11, and minimal/standard/strict presets. See
+    [Project Structure](project-structure.md#template-and-preset-differences) for
+    exact preset differences. Existing examples outside that inventory have not
+    been re-certified by that check.
+
 ## Blueprint worker & advanced templates
 
 The eight trigger-based templates — **timer, queue, blob, servicebus, eventhub, cosmosdb,
 durable, ai** — all follow the same Blueprint layout. Only the two generated names differ per
-template: `app/functions/<trigger>.py` and `app/services/<trigger>_service.py` (plus the matching
+template: the function and service paths listed in the table below (plus the matching
 `tests/test_<trigger>.py`).
 
 ### Project tree
@@ -31,6 +37,8 @@ nightly-job/
 ├── host.json                     # Runtime configuration
 ├── local.settings.json.example   # Local environment template
 ├── pyproject.toml                # Dependencies and tooling config
+├── requirements.txt              # Generated runtime dependencies
+├── README.md
 ├── Makefile                      # Common dev tasks (install, test, lint)
 ├── .funcignore
 ├── .gitignore
@@ -45,7 +53,7 @@ nightly-job/
 │   └── services/
 │       ├── __init__.py
 │       └── maintenance_service.py  # Pure Python business logic  ← per-template name
-└── tests/
+└── tests/                        # standard/strict only; absent in minimal
     └── test_timer.py             # Pytest test suite  ← per-template name
 ```
 
