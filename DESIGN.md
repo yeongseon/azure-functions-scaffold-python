@@ -74,6 +74,30 @@ Generation ends at project files and derived `requirements.txt`; dependency
 installation, local settings and Functions runtime startup are separate user
 steps. See the [source-verified configuration and rendering flow](docs/reference/architecture.md#runtime-flow).
 
+## Documentation diagrams
+
+The documentation keeps Material for MkDocs as its component system. The diagram
+fix does not redesign navigation, typography, or page content.
+
+- **Primary action:** read the generation flow; theme switching is a secondary control.
+- **Information priorities:** generation ownership, module dependencies, detailed sequences and models.
+- **Required content:** retain every existing diagram, participant, message, node and edge.
+- **Left out on purpose:** zoom toolbars, decorative diagram colors, new frontend dependencies.
+- **Palette roles:** light ink `#24262d`, surface `#ffffff`, node `#f0f2f5`,
+  border `#515b6b`; slate ink `#eceff4`, surface `#1e2129`, node `#303644`,
+  border `#c5cbd6`. Mermaid's base theme uses these roles for text, edges,
+  participants, notes and class boxes, rather than diagram-specific light fills.
+- **Sizing:** preserve the SVG's native diagram width and 16px Mermaid text;
+  constrain only the surrounding region to the article. Its neutral 2px
+  focus-visible outline uses Material's foreground token.
+
+Layout: documentation diagrams - preserve readable labels on narrow screens ->
+reel (https://github.com/changeroa/StyleGallery/blob/main/patterns/in-line-grouping/reel.md);
+scroll owner: `.mermaid` horizontally, document vertically (existing Material
+sidebars retain their own navigation scroll); anti-patterns: shrinking a wide
+sequence to phone width, page-level horizontal overflow, removing diagram content.
+Each diagram region is keyboard-focusable and supports native arrow-key scrolling.
+
 ## Sources
 
 - [Azure Functions Python developer reference](https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python)
