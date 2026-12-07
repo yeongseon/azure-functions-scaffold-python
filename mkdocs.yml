@@ -7,6 +7,17 @@ edit_uri: edit/main/docs/
 
 theme:
   name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
   features:
     - navigation.tabs
     - navigation.sections
@@ -26,10 +37,11 @@ nav:
       - Features & Presets: guide/features.md
       - Recommended Stacks: guide/stacks.md
       - Expanding Your Project: guide/expanding.md
-      - Deploying: guide/deploying.md
+      - Generated App Security: guide/security.md
   - Deployment:
       - Choose a Plan: choose-a-plan.md
       - Deploy to Azure: deployment.md
+      - Deployment Checklist: guide/deploying.md
   - Examples:
       - Overview: examples/index.md
       - HTTP API: examples/http_api.md
