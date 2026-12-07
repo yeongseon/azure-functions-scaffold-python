@@ -4,7 +4,9 @@ The CLI generates a clean, multi-layered directory structure based on the Azure 
 
 ### Tree View
 
-Here's the layout of a generated project with an HTTP trigger:
+This abbreviated tree comes from PyPI 0.9.1 using
+`afs api new my-api --python-version 3.11`. Package `__init__.py` files are
+omitted here, not absent from the generated project. Git and CI were not enabled.
 
 ```text
 my-api/
@@ -12,9 +14,17 @@ my-api/
 ├── host.json                # Runtime configuration
 ├── local.settings.json.example  # Local environment template
 ├── pyproject.toml           # Dependencies and tooling config
+├── requirements.txt         # Derived deployment dependencies
+├── Makefile
+├── README.md
+├── .funcignore
+├── .gitignore
 ├── app/
 │   ├── core/
+│   │   ├── config.py
 │   │   └── logging.py       # Structured JSON logging configuration
+│   ├── dependencies/
+│   │   └── __init__.py
 │   ├── functions/
 │   │   ├── health.py        # Health check HTTP trigger (Blueprint)
 │   │   └── webhooks.py      # Webhook HTTP trigger (Blueprint)
@@ -28,6 +38,47 @@ my-api/
     ├── test_health.py       # Pytest suite for health endpoint
     └── test_webhooks.py     # Pytest suite for webhooks endpoint
 ```
+
+### Template and preset differences
+
+Real projects were generated for **http, timer, queue, blob, servicebus,
+eventhub, cosmosdb, durable and ai**, each with minimal, standard and strict.
+All used PyPI 0.9.1 and target Python 3.11. This is a generation inventory, not
+proof that every service-backed worker was run against a host or Azure.
+
+| Output | HTTP | Other eight Blueprint templates |
+|---|---|---|
+| Entry and runtime files | `function_app.py`, `host.json`, `local.settings.json.example` | Same |
+| Packaging | `pyproject.toml`, `requirements.txt` | Same |
+| Developer files | `README.md`, `Makefile`, `.gitignore`, `.funcignore` | Same |
+| Core | `config.py`, `logging.py`, `__init__.py` | `logging.py`, `__init__.py`; no `config.py` |
+| Dependencies layer | `app/dependencies/__init__.py` | Not generated |
+| Schemas | `health.py`, `webhooks.py`, `__init__.py` | Not generated |
+| Functions/services | Health + webhook modules | One template-named function and one service; see [Generated Output](generated-output.md#per-template-generated-files) |
+| Tests | Two tests with standard/strict | One test with standard/strict |
+
+| Preset | HTTP files | Other Blueprint files | Dev extras | Layout consequence |
+|---|---:|---:|---|---|
+| minimal | 23 | 16 | None | No `tests/`; application layers remain |
+| standard | 25 | 17 | pytest, Ruff | Generated test files present |
+| strict | 25 | 17 | pytest, Ruff, mypy | Same paths as standard; adds type-check settings |
+
+Counts include hidden files and package initializers, exclude local environment,
+caches and settings created after generation, and assume no optional CI/azd
+files. **Minimal is not a single-file starter.** Feature flags can change
+imports and dependencies without changing these counts.
+
+### Configuration files have different owners
+
+- CLI options select template, tooling and optional integrations **at generation
+  time**. They are not settings automatically re-read by the deployed app.
+- `host.json` is read by the Functions host. The generated default HTTP prefix is
+  `api`; see the [known Swagger prefix defect](getting-started.md#api-documentation-urls).
+- `local.settings.json.example` is a committed example. Your ignored
+  `local.settings.json` supplies local host values; it is not production config.
+- `app/core/config.py` exists in HTTP output only. Do not assume workers have it.
+- `requirements.txt` is generated from runtime dependencies in `pyproject.toml`;
+  it already exists and should not be replaced with a shorter handwritten list.
 
 ### Layer Responsibilities
 
