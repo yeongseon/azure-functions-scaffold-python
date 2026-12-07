@@ -114,3 +114,6 @@ extra:
 extra_javascript:
   - https://unpkg.com/mermaid@11.14.0/dist/mermaid.min.js
   - javascripts/mermaid-init.js
+
+extra_css:
+  - stylesheets/mermaid.css
