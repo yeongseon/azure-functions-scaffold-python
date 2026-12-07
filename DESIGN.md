@@ -55,18 +55,24 @@ This project does not aim to:
 
 ```mermaid
 flowchart TD
-    CLI["cli.py\nTyper commands"]
-    SC["scaffolder.py\nOrchestration + rendering"]
-    TR["template_registry.py\nTemplate lookup"]
-    GEN["generator.py\nJinja2 rendering + I/O"]
+    CLI["CLI groups and cli_common.py"]
+    OPT["ProjectOptions: intent, preset, flags"]
+    SC["scaffolder.py: staged rendering"]
+    TR["template_registry.py: template lookup"]
+    GEN["generator package: expansion"]
     FS[("File System")]
 
-    CLI -- "afs new" --> SC
+    CLI -- "afs api new / advanced new" --> OPT
+    OPT --> SC
     SC --> TR
     SC --> FS
-    CLI -- "afs add" --> GEN
+    CLI -- "afs api add / advanced add" --> GEN
     GEN --> FS
 ```
+
+Generation ends at project files and derived `requirements.txt`; dependency
+installation, local settings and Functions runtime startup are separate user
+steps. See the [source-verified configuration and rendering flow](docs/reference/architecture.md#runtime-flow).
 
 ## Sources
 
