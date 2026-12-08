@@ -42,8 +42,7 @@ class TestApiNew:
         assert (project_dir / "app/functions/webhooks.py").exists()
         assert "health_blueprint" in function_app_text
         assert "webhooks_blueprint" in function_app_text
-        assert "register_openapi_routes" in function_app_text
-        assert "from azure_functions_openapi.spec import" in function_app_text
+        assert "from azure_functions_openapi import register_openapi_routes" in function_app_text
         assert "azure_functions_openapi.openapi" not in function_app_text
         assert "doctor:" in makefile_text or "make doctor" in makefile_text
         # no azd by default
