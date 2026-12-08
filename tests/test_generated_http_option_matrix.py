@@ -74,7 +74,7 @@ def _imported(root: Path, module_name: str) -> Iterator[ModuleType]:
     finally:
         sys.path.remove(str(root))
         for name in list(sys.modules):
-            if name == "app" or name.startswith("app."):
+            if name in {"app", "function_app"} or name.startswith("app."):
                 del sys.modules[name]
 
 
@@ -128,24 +128,59 @@ def test_documented_routes_are_registered_by_the_matrix(
     # Then: core routes always exist; docs routes exist only with --with-openapi.
     assert 'route="webhooks/inbound"' in webhooks, combo
     assert "route=" in health, combo
-    doc_routes = {'route="openapi.json"', 'route="openapi.yaml"', 'route="docs"'}
-    assert all((route in source) is openapi for route in doc_routes), combo
+    assert ("register_openapi_routes(" in source) is openapi, combo
+    assert 'route="openapi.json"' not in source, combo
 
 
-def test_swagger_spec_url_matches_default_host_route_prefix(tmp_path: Path) -> None:
-    # Given: an OpenAPI project and its generated host.json.
+@pytest.mark.parametrize(
+    ("extensions", "prefix"),
+    [
+        (None, "/api"),
+        ({"http": {"routePrefix": ""}}, ""),
+        ({"http": {"routePrefix": "svc/v1"}}, "/svc/v1"),
+    ],
+)
+def test_documentation_routes_follow_host_route_prefix(
+    tmp_path: Path, extensions: dict[str, object] | None, prefix: str
+) -> None:
+    # Given: an OpenAPI project whose host.json has a default, empty or custom prefix.
+    import yaml
+
     root = _generate(tmp_path, True, False, False)
     host = json.loads((root / "host.json").read_text(encoding="utf-8"))
-    prefix = host.get("extensions", {}).get("http", {}).get("routePrefix", "api")
+    if extensions is not None:
+        host["extensions"] = extensions
+    (root / "host.json").write_text(json.dumps(host), encoding="utf-8")
 
-    # When: reading the spec URL the Swagger UI route points at.
-    source = (root / "function_app.py").read_text(encoding="utf-8")
-    match = re.search(r'openapi_url="([^"]+)"', source)
+    # When: serving the generated documentation routes.
+    with _imported(root, "function_app") as module:
+        handlers = {f.get_function_name(): f for f in module.app.get_functions()}
+        docs = handlers["openapi_docs"]
+        request = func.HttpRequest(
+            method="GET", url="http://localhost/", params={}, body=b"", route_params={}
+        )
+        page = docs.get_user_function()(request)
+        json_response = handlers["openapi_openapi_json"].get_user_function()(request)
+        yaml_response = handlers["openapi_openapi_yaml"].get_user_function()(request)
+        bindings = {
+            name: next(b for b in fn.get_bindings() if b.type == "httpTrigger")
+            for name, fn in handlers.items()
+        }
 
-    # Then: it resolves under the configured prefix (default "api"; the template
-    # does not derive a custom prefix, which docs/guide/configuration.md states).
-    assert match is not None
-    assert match.group(1) == f"/{prefix}/openapi.json"
+    # Then: Swagger points at the prefixed spec, JSON/YAML agree with the bindings
+    # and with each other, YAML keeps its media type and docs stay anonymous.
+    assert f'"{prefix}/openapi.json"' in page.get_body().decode()
+    expected = {f"{prefix}/health": ["get"], f"{prefix}/webhooks/inbound": ["post"]}
+    json_paths = json.loads(json_response.get_body())["paths"]
+    yaml_paths = yaml.safe_load(yaml_response.get_body())["paths"]
+    assert {p: sorted(o) for p, o in json_paths.items()} == expected
+    assert {p: sorted(o) for p, o in yaml_paths.items()} == expected
+    assert yaml_response.mimetype == "application/yaml"
+    docs_bindings = [b for n, b in bindings.items() if n.startswith("openapi_")]
+    assert len(docs_bindings) == 3
+    assert all(b.auth_level == func.AuthLevel.ANONYMOUS for b in docs_bindings)
+    assert bindings["receive_webhook"].auth_level == func.AuthLevel.FUNCTION
+    assert bindings["openapi_docs"].route == "docs"
 
 
 def test_validation_webhook_verifies_signature_before_parsing_and_avoids_validate_http(

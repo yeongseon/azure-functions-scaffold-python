@@ -133,11 +133,10 @@ default is port 7071. Stop the host with Ctrl+C when finished.
 ### API documentation URLs
 
 The API starter generates `/api/docs`, `/api/openapi.json` and
-`/api/openapi.yaml`. The Swagger HTML hardcodes `/api/openapi.json`. Changing
-`host.json`'s HTTP `routePrefix` can therefore break the Swagger specification
-request; this is the implementation defect tracked in
-[#539](https://github.com/yeongseon/azure-functions-scaffold-python/issues/539),
-not something this guide fixes. The health request above is the first-run
+`/api/openapi.yaml` through `register_openapi_routes`. The documentation routes
+and the Swagger spec URL follow `host.json`'s `extensions.http.routePrefix`
+(default `api`; an empty prefix serves `/docs` and `/openapi.json`). Their
+anonymous access level is unchanged. The health request above is the first-run
 acceptance check; it does not certify Swagger or every generated endpoint.
 
 ### What's Next?
