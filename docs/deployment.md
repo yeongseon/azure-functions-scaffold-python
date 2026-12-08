@@ -3,6 +3,14 @@
 This guide walks you through deploying a scaffolded Azure Functions project to Azure, **step by step**.
 No Azure experience required — every command is explained and copy-paste ready.
 
+!!! warning "Canonical deployment guide; cloud steps not re-executed"
+    This is the maintained deployment destination; the old
+    [Deploying](guide/deploying.md) URL remains a checklist and link here.
+    The published 0.9.1 documentation verification exercised generation and a
+    local HTTP host only. Cloud provisioning and publishing below were not run;
+    review current Azure requirements, costs and generated authorization before
+    proceeding. Do not treat illustrative cloud output as verification evidence.
+
 ## Who this guide is for
 
 You know Python and pip. You have used the `afs` CLI to scaffold a project locally (see [README](https://github.com/yeongseon/azure-functions-scaffold-python/blob/main/README.md)).
@@ -109,16 +117,15 @@ cd my-http-api
 
 ### Step 2 — Create `requirements.txt`
 
-Azure Functions expects a `requirements.txt` file in the project root:
-
-```bash
-cat > requirements.txt << 'EOF'
-azure-functions>=1.23.0
-azure-functions-logging>=0.14.0
-EOF
-```
+Published 0.9.1 already generates `requirements.txt` from `pyproject.toml`.
+Keep that generated file: replacing it with only Azure Functions and logging
+would omit the API starter's OpenAPI, validation, Doctor and serialization
+dependencies. The historical heading is retained for existing links.
 
 ### Step 3 — Verify locally
+
+Complete [Getting Started](guide/getting-started.md#run-locally), including
+dependency installation and local settings, before following the cloud steps.
 
 ```bash
 cp local.settings.json.example local.settings.json

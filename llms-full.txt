@@ -205,7 +205,6 @@ Options (full set):
 - `--with-openapi/--no-openapi` (default: `--no-openapi`)
 - `--with-validation/--no-validation` (default: `--no-validation`)
 - `--with-doctor/--no-doctor` (default: `--no-doctor`)
-- `--with-db/--no-db` (default: `--no-db`) *(planned — not yet available in CLI)*
 - `--azd/--no-azd` (default: `--no-azd`)
 - `--dry-run` (default: `False`)
 - `--overwrite` (default: `False`)
@@ -393,7 +392,7 @@ Copy to `local.settings.json` and adjust connection values for local development
 
 ## Presets
 
-- `minimal` — Bare essentials only
+- `minimal` — Layered application files retained; no generated tests or dev extras
 - `standard` — Ruff + pytest
 - `strict` — Ruff + mypy + pytest
 

@@ -85,7 +85,9 @@ flowchart LR
 ## 安装
 
 ```bash
-pip install azure-functions-scaffold
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install azure-functions-scaffold
 ```
 
 ## 快速开始
@@ -98,9 +100,29 @@ pip install azure-functions-scaffold
 4. 启动本地 Functions 运行时。
 
 ```bash
-afs api new my-api
+afs api new my-api --python-version 3.11
 cd my-api
-pip install -e .
+python -m pip install -e .
+```
+
+已使用 PyPI 0.9.1、Python 3.11 和 Core Tools 4.8.0 验证；不包含 `main`
+中的未发布更改。将以下内容保存到 `local.settings.json`，仅用于 HTTP
+健康检查。不要提交此文件或任何密钥。
+
+```json
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "python"
+  }
+}
+```
+
+需要 Core Tools v4；未安装时无法验证 HTTP 运行。不要将此设置用于依赖存储的
+工作进程。详情请参阅[英文入门指南](docs/guide/getting-started.md)。
+
+```bash
 func start
 ```
 
@@ -196,11 +218,11 @@ my-api/
 组合示例:
 
 ```bash
-afs api new my-api --preset strict --with-validation
-afs api new my-api --preset strict --with-validation
-afs worker timer my-job --preset minimal
-afs advanced new my-api --with-openapi --with-validation
+afs api new --help
+afs advanced new --help
 ```
+
+`--preset` 和功能选择选项仅适用于 `afs advanced new`。
 
 ## 扩展项目
 
