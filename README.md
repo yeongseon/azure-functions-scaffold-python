@@ -16,7 +16,8 @@
 
 Read this in: [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
-Scaffolding CLI for production-ready Azure Functions Python v2 projects.
+Generate a layered Azure Functions Python v2 starter, then own and edit the code.
+The CLI handles generation, not hosting or production security.
 
 Python version support: 3.11-3.14 are GA on Azure Functions. See [Python version support](docs/guide/configuration.md#python-version-support).
 
@@ -29,13 +30,13 @@ Python version support: 3.11-3.14 are GA on Azure Functions. See [Python version
 | Maintained by | Microsoft | Community |
 | Scope | Minimal Functions skeleton | Opinionated, production-leaning starter |
 | Project layout | Bare `function_app.py` + `host.json` | Layered: `app/functions/`, `app/services/`, `app/schemas/`, tests, CI |
-| Auth defaults | `AuthLevel.ANONYMOUS` | FUNCTION for graph/AI/webhook execution; public liveness and optional demo docs |
+| Auth defaults | Review the generated trigger | Version- and route-specific; see [security](docs/guide/security.md) |
 | Logging | `logging` stdlib | `azure-functions-logging` structured JSON, pre-wired |
 | Observability | None pre-wired | Optional `azure-functions-doctor` health checks |
 | OpenAPI | None | Optional `azure-functions-openapi` Swagger UI |
 | Validation | None | Optional `azure-functions-validation` (Pydantic) |
 | Test scaffolding | None | `pytest` setup + sample tests |
-| CI | None | GitHub Actions workflow generated |
+| CI | None pre-wired | Optional with `--github-actions` |
 | Templates | Per-trigger blank function | Trigger + business-pattern templates (HTTP CRUD, webhook, queue worker, etc.) |
 | Re-entry | One-shot | `afs api add`, `afs advanced add`, `afs api add-route` extend the same project |
 | Lock-in | None | Generates code; no runtime dependency on `afs` after scaffolding |
@@ -50,21 +51,17 @@ You can also start with `func init` and migrate manually; `afs new` does not loc
 
 ## Why Use It
 
-Starting a new Azure Functions project means setting up boilerplate: `host.json`, `function_app.py`, directory structure, tooling config, and tests. `azure-functions-scaffold` generates a production-ready project layout in one command, so you can focus on business logic from the start.
+Starting a new Azure Functions project means setting up `host.json`,
+`function_app.py`, directories, dependencies and tooling. Scaffold provides an
+opinionated starting point; review its generated code before deployment.
 
 ```mermaid
-flowchart LR
-    Dev(["Developer"])
-    CLI["afs new my-api"]
-    T["Templates"]
-    P["Generated Project"]
-    VAL["azure-functions-validation"]
-
-    Dev --> CLI
-    CLI --> T
-    T --> P
-    CLI --> VAL
-    VAL --> P
+flowchart TD
+    CLI["CLI arguments"] --> C["Options and preset"]
+    C --> T["Bundled template selection"]
+    T --> R["Render project files"]
+    R --> P["Generated Python project"]
+    P --> F["Install dependencies and run Core Tools"]
 ```
 ## Scope
 
@@ -99,44 +96,86 @@ This package does not own:
 ## Installation
 
 ```bash
-pip install azure-functions-scaffold
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install azure-functions-scaffold
 ```
+
+Use Python 3.11–3.14. On Windows activate with
+`.venv\Scripts\Activate.ps1` in PowerShell instead. This quickstart was verified
+against **PyPI 0.9.1**, not a source checkout. Python 3.10 resolves an older
+package; use a supported interpreter. Repository `main` contains unreleased
+template and CLI changes. Inspect the output from your installed version.
 
 ## Quick Start
 
-Use this 4-step flow to create and run a local HTTP function:
+After installation, choose the HTTP API starter and generate a project:
 
 Prerequisites: Python 3.11 through 3.14 and
 [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local).
 
-1. Install the CLI.
-2. Generate a new project.
-3. Install project dependencies.
-4. Start the local Functions runtime.
+```bash
+afs api new --help
+afs api new my-api --python-version 3.11
+cd my-api
+python -m pip install -e .
+```
+
+`afs new` is the shortcut for `afs api new`: both select HTTP, strict tooling,
+OpenAPI, validation and Doctor. To select a preset or feature flags yourself,
+use `afs advanced new --help`; those flags are not accepted by `afs api new`.
+
+Create an ignored `local.settings.json` in the generated project for this
+HTTP-only health check:
+
+```json
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "python"
+  }
+}
+```
+
+The generated example settings select Azurite instead. If you retain
+`UseDevelopmentStorage=true`, start Azurite first. Do not reuse the empty-storage
+HTTP configuration for storage-backed workers. No webhook secret or Azure
+credentials are required for health.
+
+With the environment active, start the host from `my-api/`:
 
 ```bash
-afs new my-api
-cd my-api
-pip install -e .
 func start
 ```
 
-Open `http://localhost:7071/api/health` in your browser.
+In another terminal:
 
-Expected response:
+```bash
+curl "http://localhost:7071/api/health"
+```
+
+Verified response: HTTP **200**, `Content-Type: application/json`:
 
 ```json
 {"status": "ok"}
 ```
+
+Verified with Python 3.11 and Core Tools 4.8.0 (port 7084 to avoid another local
+host). If Core Tools is missing, generation and dependency installation can
+still succeed, but you cannot verify an HTTP response until it is installed.
+See [Getting Started](docs/guide/getting-started.md) for the full flow and
+[security](docs/guide/security.md) for version-specific limitations. Local
+Core Tools requests do not enforce function keys by default.
 
 Project names must start with an alphanumeric character and use only letters,
 numbers, hyphens, or underscores.
 
 ## What You Get
 
-The generated layout separates trigger bindings, business logic, shared runtime
-concerns, and tests so teams can scale endpoints without coupling everything to
-`function_app.py`.
+This is the actual **0.9.1 HTTP API starter** layout, abbreviated only by
+omitting package `__init__.py` files. Other templates do not necessarily include
+`schemas/`, `dependencies/`, or `config.py`; minimal omits tests.
 
 ```text
 my-api/
@@ -144,6 +183,11 @@ my-api/
 |- host.json                # Runtime configuration
 |- local.settings.json.example
 |- pyproject.toml           # Dependencies and tooling config
+|- requirements.txt         # Generated deployment dependencies
+|- Makefile
+|- README.md
+|- .funcignore
+|- .gitignore
 |- app/
 |  |- core/
 |  |  |- config.py          # Application settings
@@ -154,6 +198,7 @@ my-api/
 |  |  |- health.py          # Health check (Blueprint)
 |  |  `- webhooks.py        # Webhook receiver (Blueprint)
 |  |- schemas/
+|  |  |- health.py
 |  |  `- webhooks.py        # Webhook request/response models
 |  `- services/
 |     |- health_service.py   # Health check logic
@@ -170,6 +215,10 @@ Why this layout works:
 - Keep model contracts in `app/schemas`.
 - Keep observability and runtime helpers in `app/core`.
 - Keep integration checks in `tests`.
+
+Compare [template-specific output and presets](docs/guide/project-structure.md)
+before choosing a starter. A CI workflow is added only with `--github-actions`;
+the tree above does not contain one.
 
 ## Templates
 
@@ -221,7 +270,6 @@ Use `afs advanced new <name>` when you need direct control over feature flags:
 - `--with-validation` - Pydantic request/response validation
 - `--with-doctor` - Health check diagnostics
 - `--azd` - Generate `azure.yaml` service configuration. Provisioning files under `infra/` are user-provided.
-- `--with-db` - Database bindings (SQLAlchemy) *(planned — not yet available in CLI)*
 - `--preset minimal|standard|strict` - Tooling level
 
 ## Expand Your Project
@@ -275,16 +323,11 @@ Common expansion flow:
 
 ## Deploy
 
-```bash
-func azure functionapp publish <APP_NAME>
-```
-
-Before publishing:
-
-- Set required app settings for production connections.
-- Review `host.json` and function auth levels.
-- Run your project checks (`pytest`, lint, and formatting).
-- Verify startup locally with `func start`.
+Use the canonical [Deploy to Azure](docs/deployment.md) guide after local
+verification. Generation does not provision infrastructure, configure managed
+identity or grant resource permissions. Do not commit `local.settings.json` or
+copy development secrets into deployment configuration. Cloud deployment was
+not part of this quickstart verification.
 
 ## Documentation
 

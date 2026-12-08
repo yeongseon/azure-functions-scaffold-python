@@ -1,6 +1,6 @@
 # Azure Functions Scaffold
 
-Scaffold production-ready Azure Functions Python v2 projects in one command.
+Generate an Azure Functions Python v2 starter, then run your first HTTP request.
 
 `azure-functions-scaffold` gives you a clean, modular starting point with
 opinionated defaults, optional feature integrations, and predictable structure.
@@ -8,13 +8,24 @@ Use the short alias `afs` or the full command name interchangeably.
 
 ## The 5-Second Rule
 
-If you only remember one command, remember this:
+After [installing the published CLI](guide/getting-started.md#installation),
+choose the HTTP starter:
 
 ```bash
-afs new my-api
+afs api new my-api --python-version 3.11
 ```
 
-That creates a working HTTP project scaffold with a practical default preset.
+This selects HTTP + strict tooling + OpenAPI, validation and Doctor. It generates
+files; it does not install dependencies, configure secrets or start the runtime.
+The [Getting Started](guide/getting-started.md) path covers every step:
+
+**Install → CLI help → choose template → generate → install dependencies →
+local settings → `func start` → first HTTP response.**
+
+!!! note "Published-package walkthrough"
+    Verified against PyPI 0.9.1 with Python 3.11 and Core Tools 4.8.0. Repository
+    `main` includes unreleased template changes; generated output depends on the
+    installed version. No Azure resource or paid API was used for this check.
 
 ## Why Teams Use It
 
@@ -48,8 +59,8 @@ That creates a working HTTP project scaffold with a practical default preset.
 ### Presets
 
 - `minimal`: no extra quality tooling
-- `standard`: Ruff + pytest (default)
-- `strict`: Ruff + mypy + pytest
+- `standard`: Ruff + pytest (`afs advanced new` default)
+- `strict`: Ruff + mypy + pytest (`afs api new` / `afs new`)
 
 ### Optional Feature Flags
 
@@ -59,7 +70,7 @@ That creates a working HTTP project scaffold with a practical default preset.
 
 ## What You Get in a New Project
 
-Typical scaffold layout:
+HTTP API starter layout (other templates differ):
 
 ```text
 my-api/
@@ -67,6 +78,7 @@ my-api/
 |- host.json
 |- local.settings.json.example
 |- pyproject.toml
+|- requirements.txt
 |- Makefile
 |- app/
 |  |- core/
@@ -86,37 +98,21 @@ Design goals of this layout:
 
 ## Quick Start Flow
 
-```bash
-pip install azure-functions-scaffold
-afs advanced new --preset standard my-api
-cd my-api
-python -m venv .venv
-. .venv/bin/activate
-pip install -e .[dev]
-func start
+Follow the [complete quickstart](guide/getting-started.md), including the
+HTTP-only local settings file. The verified first health response is HTTP 200:
+
+```json
+{"status": "ok"}
 ```
 
-Then hit the default route:
-
-```text
-http://localhost:7071/api/health
-```
+Core Tools is required to serve HTTP; an import or generated test does not prove
+host startup. [Troubleshooting](guide/troubleshooting.md) covers failures.
 
 ## Common Command Patterns
 
-```bash
-# Strict HTTP API with docs and validation
-afs advanced new --preset strict --with-openapi --with-validation orders-api
-
-# Timer-based scheduled job
-afs advanced new --template timer --preset standard nightly-job
-
-# Add another endpoint to an existing project
-afs api add get_user --project-root ./orders-api
-
-# Preview generation without writing files
-afs new sandbox-api --dry-run
-```
+Use the [template comparison](guide/templates.md#template-and-preset-comparison)
+to choose a trigger, and the [CLI reference](reference/cli.md) for options.
+Presets select development tooling, not Azure resources or deployment security.
 
 !!! tip "Safe rollout"
     Use `--dry-run` in CI or automation to validate planned output before

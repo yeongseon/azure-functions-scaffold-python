@@ -85,7 +85,9 @@ flowchart LR
 ## インストール
 
 ```bash
-pip install azure-functions-scaffold
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install azure-functions-scaffold
 ```
 
 ## クイックスタート
@@ -98,9 +100,30 @@ pip install azure-functions-scaffold
 4. ローカル Functions ランタイムを起動します。
 
 ```bash
-afs api new my-api
+afs api new my-api --python-version 3.11
 cd my-api
-pip install -e .
+python -m pip install -e .
+```
+
+PyPI 0.9.1、Python 3.11、Core Tools 4.8.0 で確認済みです。`main` の未リリース
+変更は含みません。HTTP ヘルスチェック専用として、次の内容を
+`local.settings.json` に保存してください。秘密情報とこのファイルはコミットしないでください。
+
+```json
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "python"
+  }
+}
+```
+
+Core Tools v4 が必要です。未インストールの場合、HTTP 実行は確認できません。
+ストレージを使うワーカーには上記の設定を流用しないでください。
+詳細は[英語の開始ガイド](docs/guide/getting-started.md)を参照してください。
+
+```bash
 func start
 ```
 
@@ -196,11 +219,11 @@ my-api/
 組み合わせ例:
 
 ```bash
-afs api new my-api --preset strict --with-validation
-afs api new my-api --preset strict --with-validation
-afs worker timer my-job --preset minimal
-afs advanced new my-api --with-openapi --with-validation
+afs api new --help
+afs advanced new --help
 ```
+
+`--preset` と機能選択オプションは `afs advanced new` で指定します。
 
 ## プロジェクトの拡張
 

@@ -21,6 +21,52 @@ The CLI supports the most common Azure Functions triggers. Each trigger-based te
 
 The default template for building RESTful APIs.
 
+### Template and preset comparison
+
+The following inventory was checked using **published 0.9.1**, target Python
+3.11, with all three presets for each listed template. Common runtime
+dependencies for these nine Blueprint templates are `azure-functions`,
+`azure-functions-logging` and `orjson`. A preset does not provision resources.
+
+| Template / use case | Generated components | Extra runtime dependencies | Azure resources when deployed | Local requirements | HTTP auth in published 0.9.1 |
+|---|---|---|---|---|---|
+| HTTP API / webhook | Health, webhook, schemas, services | API intent: OpenAPI, validation, Pydantic, Doctor; advanced baseline: none | Function App + host storage | Core Tools; health needs no service credentials | Health/docs anonymous; webhook FUNCTION + HMAC |
+| Timer / scheduled work | Timer Blueprint + maintenance service | None | Function App + host storage | Core Tools + local storage/emulator for schedule monitoring | No HTTP route |
+| Queue / async messages | Queue Blueprint + service | None | Storage queue + Function App | Core Tools + storage service/emulator | No HTTP route |
+| Blob / file ingestion | Blob Blueprint + service | None | Storage container + Function App | Core Tools + storage service/emulator | No HTTP route |
+| Service Bus / messaging | Service Bus Blueprint + service | None | Service Bus queue + Function App/storage | Core Tools + reachable broker | No HTTP route |
+| Event Hub / streams | Event Hub Blueprint + service | None | Event Hub + Function App/storage | Core Tools + reachable event service | No HTTP route |
+| CosmosDB / change feed | CosmosDB Blueprint + service | None | Cosmos DB container/leases + Function App/storage | Core Tools + compatible Cosmos DB service/emulator | No HTTP route |
+| Durable / orchestration | Starter, orchestrator, activity + service | `azure-functions-durable` | Function App + durable storage | Core Tools + Azurite/storage | Starter FUNCTION |
+| AI / chat completion | HTTP chat Blueprint + service | `openai` | Function App/storage + Azure OpenAI deployment | Core Tools; completion requires endpoint, deployment and credentials | Chat FUNCTION |
+
+Only generation was checked for service-backed templates here; no broker,
+database, Azure deployment or billable completion was exercised. Toolkit wiring
+is template-specific: logging is present in these Blueprint templates; OpenAPI
+and validation are HTTP-only. Doctor is selected by the API intent or explicitly
+with `--with-doctor` where supported. No database toolkit integration is generated
+by a `--with-db` option: that option is not in the supported CLI.
+
+| Preset | Use case | Components / dev dependencies | Resources, auth and local services |
+|---|---|---|---|
+| minimal | Bring your own tooling | Application layers retained; no tests or dev extras | Unchanged by preset |
+| standard | Normal worker development; advanced command default | Generated tests, pytest + Ruff | Unchanged by preset |
+| strict | Typed API development; API intent default | Standard + mypy | Unchanged by preset; not a security certification |
+
+See [Project Structure](project-structure.md#template-and-preset-differences)
+for per-preset file counts. `--github-actions` is separate from the preset;
+`--azd` generates service configuration, not provisioned resources or credentials.
+
+!!! warning "Published output versus unreleased/main"
+    The authorization entries above describe 0.9.1, not a promise that every
+    current template is secure. Main contains unreleased security changes, so
+    review the actual generated bindings. The worked auth-customization tutorial
+    remains contributor-reserved in
+    [#522](https://github.com/yeongseon/azure-functions-scaffold-python/issues/522).
+    See [generated-app security](security.md) for deployment boundaries.
+
+### Generate the HTTP starter
+
 ```bash
 afs new my-api
 ```
