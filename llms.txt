@@ -62,7 +62,6 @@ afs [GROUP] [COMMAND] [OPTIONS]                    # Short alias
 - `--with-openapi/--no-openapi` — Include OpenAPI support (HTTP template)
 - `--with-validation/--no-validation` — Include request validation support (HTTP template)
 - `--with-doctor/--no-doctor` — Include `azure-functions-doctor`
-- `--with-db/--no-db` — Include `azure-functions-db` bindings *(planned — not yet available in CLI)*
 
 ### Global options
 
@@ -85,7 +84,7 @@ afs [GROUP] [COMMAND] [OPTIONS]                    # Short alias
 
 Presets combine tooling levels and best practices:
 
-- `minimal` — Bare essentials (host.json, function_app.py)
+- `minimal` — Same layered application files, no generated tests or dev extras
 - `standard` — Standard tools (ruff, pytest)
 - `strict` — Production-ready checks (ruff, mypy, pytest)
 
@@ -96,13 +95,14 @@ Presets combine tooling levels and best practices:
 pip install azure-functions-scaffold
 
 # Step 2: Create project
-afs new my-api
+afs api new my-api --python-version 3.11
 
 # Step 3: Install dependencies
 cd my-api
 pip install -e .
 
 # Step 4: Run locally
+# First create ignored local.settings.json as shown in the canonical Getting Started guide.
 func start
 
 # Open http://localhost:7071/api/health in browser
@@ -120,7 +120,6 @@ Use `afs advanced new <name>` for explicit feature control:
 - `--with-openapi` — Swagger UI + OpenAPI spec endpoints
 - `--with-validation` — Pydantic request/response validation
 - `--with-doctor` — azure-functions-doctor health checks
-- `--with-db` — Database bindings *(planned — not yet available in CLI)*
 
 ## Generated Project Layout
 

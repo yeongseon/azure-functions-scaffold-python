@@ -1,5 +1,47 @@
 # Generated application security
 
+## Published version boundary
+
+The first-run guide is verified against **PyPI 0.9.1**. On that version the
+HTTP health and optional documentation routes are anonymous; webhook execution
+declares FUNCTION and checks HMAC. The standalone AI chat and Durable starter
+routes in that published output also declare FUNCTION. Main includes unreleased
+changes: do not infer deployed authorization from the repository's current
+templates or a release candidate. Inspect the files your installed CLI generated.
+The existing hardening notes below describe current main unless stated otherwise.
+
+Presets select tooling, not authorization policy. Function keys are shared
+application secrets, not user authentication, tenant isolation or per-user
+permissions. Send keys via `x-functions-key` rather than a query string that may
+be logged. Local Core Tools does not enforce them by default; local health
+success is not evidence that deployed access control is correct. Keep local
+hosts private and do not expose them through a public tunnel casually.
+
+## Local settings, secrets and identity
+
+- Commit example placeholders only. Keep real `local.settings.json` ignored,
+  and check staged files before committing. Never place keys in generated source,
+  screenshots, logs or issue reports. Rotate a secret if it has been exposed.
+- Core Tools supplies `Values` from local settings as environment variables.
+  Production app settings must be configured separately; a local file does not
+  configure Azure. An arbitrary `.env` file is not automatically loaded by these
+  templates.
+- For an HTTP-only health check, use the minimal settings in
+  [Getting Started](getting-started.md#run-locally). Storage-backed templates have
+  other requirements; the HTTP-only empty-storage setting is not universal.
+- The webhook needs its own strong signing secret before real use. A function key
+  does not replace signature validation, replay controls or application identity.
+- Managed identity is **not configured by generation**. Using identity-based
+  access requires service/SDK/binding support, a configured identity, appropriate
+  role assignments and deployment-specific settings. Do not simply replace an
+  API key with an identity name and assume access will work.
+- Use a suitable secret store and least-privilege app settings for services that
+  still require credentials. Generated `azure.yaml` does not provision these.
+
+These are boundaries and a review checklist, not a claim of “secure by default.”
+The detailed auth-customization walkthrough remains tracked separately in
+[#522](https://github.com/yeongseon/azure-functions-scaffold-python/issues/522).
+
 New LangGraph apps declare `func.AuthLevel.FUNCTION` on invoke/stream routes.
 In Azure, send the function key in `x-functions-key`, not URLs. Core Tools local
 `func start` does not enforce function keys: local requests can succeed without

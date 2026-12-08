@@ -85,7 +85,9 @@ flowchart LR
 ## 설치
 
 ```bash
-pip install azure-functions-scaffold
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install azure-functions-scaffold
 ```
 
 ## 빠른 시작
@@ -98,9 +100,30 @@ pip install azure-functions-scaffold
 4. 로컬 Functions 런타임을 시작합니다.
 
 ```bash
-afs api new my-api
+afs api new my-api --python-version 3.11
 cd my-api
-pip install -e .
+python -m pip install -e .
+```
+
+PyPI 0.9.1, Python 3.11 및 Core Tools 4.8.0으로 확인했습니다. `main`의
+미출시 변경 사항은 포함되지 않습니다. `local.settings.json`에 아래 HTTP
+상태 확인 전용 설정을 저장하세요. 비밀 값과 이 파일은 커밋하지 마세요.
+
+```json
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "python"
+  }
+}
+```
+
+Core Tools v4가 필요합니다. 없으면 HTTP 실행을 확인할 수 없습니다.
+스토리지 기반 워커에는 위 설정을 사용하지 마세요. 자세한 내용은
+[영문 시작 가이드](docs/guide/getting-started.md)를 참고하세요.
+
+```bash
 func start
 ```
 
@@ -196,11 +219,11 @@ my-api/
 조합 예시:
 
 ```bash
-afs api new my-api --preset strict --with-validation
-afs api new my-api --preset strict --with-validation
-afs worker timer my-job --preset minimal
-afs advanced new my-api --with-openapi --with-validation
+afs api new --help
+afs advanced new --help
 ```
+
+`--preset` 및 기능 선택 옵션은 `afs advanced new`에서만 사용합니다.
 
 ## 프로젝트 확장
 
