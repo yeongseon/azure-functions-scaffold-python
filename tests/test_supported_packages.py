@@ -19,7 +19,7 @@ from azure_functions_scaffold.template_registry import build_project_options
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _TEMPLATES_ROOT = _REPO_ROOT / "src" / "azure_functions_scaffold" / "templates"
 
-# Bare toolkit pins like `"azure-functions-openapi>=0.29.0"` must not survive in
+# Bare toolkit pins like `"azure-functions-openapi>=0.32.1"` must not survive in
 # the templates — they have to flow through the catalog instead.
 _BARE_PIN = re.compile(r'"azure-functions[a-z-]*>=')
 

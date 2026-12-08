@@ -112,10 +112,12 @@ logger = get_logger("my-api")
     signature-before-parse ordering. OpenAPI documents the runtime behavior above.
 
 !!! note "Route prefix"
-    The generated Swagger UI loads `/api/openapi.json`, which matches the default
-    `api` route prefix in the generated `host.json`. If you set a custom or empty
-    `extensions.http.routePrefix`, update `openapi_url` in `function_app.py`;
-    the template does not derive it automatically.
+    The documentation routes are registered with `register_openapi_routes`
+    (requires `azure-functions-openapi>=0.32.1`), which resolves the prefix from
+    the generated `host.json` (`extensions.http.routePrefix`, default `api`). The
+    Swagger UI loads the spec from that same prefix, and an empty prefix serves
+    `/docs`, `/openapi.json` and `/openapi.yaml`. Keep `function_app.py` and
+    `host.json` together, because the prefix is read from the file beside it.
 
 !!! warning "HTTP-only behavior"
     `--with-openapi` and `--with-validation` are intended for the HTTP template.

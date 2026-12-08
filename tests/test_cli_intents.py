@@ -32,7 +32,7 @@ class TestApiNew:
         webhooks_text = (project_dir / "app/functions/webhooks.py").read_text(encoding="utf-8")
         makefile_text = (project_dir / "Makefile").read_text(encoding="utf-8")
         # api intent: strict preset + openapi + validation + doctor
-        assert "azure-functions-openapi>=0.29.0" in pyproject_text
+        assert "azure-functions-openapi>=0.32.1" in pyproject_text
         assert "azure-functions-validation>=0.14.0" in pyproject_text
         assert "azure-functions-doctor>=0.22.0" in pyproject_text
         assert "mypy>=1.17.1" in pyproject_text  # strict preset
@@ -42,7 +42,7 @@ class TestApiNew:
         assert (project_dir / "app/functions/webhooks.py").exists()
         assert "health_blueprint" in function_app_text
         assert "webhooks_blueprint" in function_app_text
-        assert "get_openapi_json" in function_app_text
+        assert "register_openapi_routes" in function_app_text
         assert "from azure_functions_openapi.spec import" in function_app_text
         assert "azure_functions_openapi.openapi" not in function_app_text
         assert "doctor:" in makefile_text or "make doctor" in makefile_text
@@ -115,7 +115,7 @@ class TestNew:
         pyproject_text = (project_dir / "pyproject.toml").read_text(encoding="utf-8")
         function_app_text = (project_dir / "function_app.py").read_text(encoding="utf-8")
         # Same defaults as afs api new: strict + openapi + validation + doctor
-        assert "azure-functions-openapi>=0.29.0" in pyproject_text
+        assert "azure-functions-openapi>=0.32.1" in pyproject_text
         assert "azure-functions-validation>=0.14.0" in pyproject_text
         assert "azure-functions-doctor>=0.22.0" in pyproject_text
         assert "mypy>=1.17.1" in pyproject_text  # strict preset
@@ -466,7 +466,7 @@ class TestAdvanced:
         assert result.exit_code == 0
         project_dir = tmp_path / "full-api"
         pyproject_text = (project_dir / "pyproject.toml").read_text(encoding="utf-8")
-        assert "azure-functions-openapi>=0.29.0" in pyproject_text
+        assert "azure-functions-openapi>=0.32.1" in pyproject_text
         assert "azure-functions-validation>=0.14.0" in pyproject_text
         assert "azure-functions-doctor>=0.22.0" in pyproject_text
         assert (project_dir / "azure.yaml").exists()
