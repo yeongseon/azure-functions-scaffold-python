@@ -12,11 +12,6 @@ from app.services.health_service import check_health
 health_blueprint = func.Blueprint()  # type: ignore[no-untyped-call]
 
 
-@health_blueprint.route(
-    route="health",
-    methods=["GET"],
-    auth_level=func.AuthLevel.ANONYMOUS,
-    )
 {% if include_openapi -%}
 @openapi(
     summary="Health check",
@@ -24,6 +19,11 @@ health_blueprint = func.Blueprint()  # type: ignore[no-untyped-call]
     tags=["health"],
     )
 {% endif -%}
+@health_blueprint.route(
+    route="health",
+    methods=["GET"],
+    auth_level=func.AuthLevel.ANONYMOUS,
+    )
 @with_context(strict=True)
 def health(
     req: func.HttpRequest,

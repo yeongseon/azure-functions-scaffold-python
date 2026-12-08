@@ -180,3 +180,23 @@ def test_openapi_with_validation_documents_runtime_status_codes(tmp_path: Path) 
     for status in ("202", "400", "401", "422"):
         assert re.search(rf"\b{status}:", source), status
     assert "validate_http" not in source
+
+
+@pytest.mark.parametrize("validation", [False, True])
+def test_openapi_spec_paths_match_registered_bindings(tmp_path: Path, validation: bool) -> None:
+    # Given: an openapi project whose functions carry documented routes.
+    from azure_functions_openapi.spec import get_openapi_json, get_openapi_yaml
+    import yaml
+
+    root = _generate(tmp_path, True, validation, False)
+
+    # When: generating JSON and YAML after the full app is registered.
+    with _imported(root, "app.functions.webhooks"), _imported(root, "app.functions.health"):
+        spec = json.loads(get_openapi_json(title="t", version="1"))
+        yaml_spec = yaml.safe_load(get_openapi_yaml(title="t", version="1"))
+
+    # Then: the paths and methods come from the bindings, with no fallback path.
+    expected = {"/api/health": ["get"], "/api/webhooks/inbound": ["post"]}
+    assert {path: sorted(ops) for path, ops in spec["paths"].items()} == expected
+    assert {path: sorted(ops) for path, ops in yaml_spec["paths"].items()} == expected
+    assert "/api/receive_webhook" not in spec["paths"]
