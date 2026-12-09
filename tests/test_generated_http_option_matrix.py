@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
@@ -235,3 +236,85 @@ def test_openapi_spec_paths_match_registered_bindings(tmp_path: Path, validation
     assert {path: sorted(ops) for path, ops in spec["paths"].items()} == expected
     assert {path: sorted(ops) for path, ops in yaml_spec["paths"].items()} == expected
     assert "/api/receive_webhook" not in spec["paths"]
+
+
+# Doctor rules that read the decorator stack of an OpenAPI + validation project (#542).
+_CONTRACT_RULES = ("check_endpoint_metadata", "check_scan_before_spec", "check_decorator_order")
+
+
+def _doctor_report(root: Path, profile: str) -> dict[str, dict[str, object]]:
+    """Run the published Doctor CLI (static analysis, no imports) and index items by rule id."""
+    command = [
+        sys.executable,
+        "-m",
+        "azure_functions_doctor.cli",
+        "doctor",
+        "--path",
+        str(root),
+        "--profile",
+        profile,
+        "--format",
+        "json",
+    ]
+    done = subprocess.run(command, capture_output=True, text=True, check=False, timeout=120)
+    assert done.returncode in (0, 1), done.stderr
+    report = json.loads(done.stdout)
+    return {item["rule_id"]: item for group in report["results"] for item in group["items"]}
+
+
+def test_doctor_and_indexed_routes_agree_on_the_decorator_stack(tmp_path: Path) -> None:
+    # Given: the representative decorator stack (@openapi over a route with direct Pydantic).
+    root = _generate(tmp_path, True, True, False)
+
+    # When: Doctor statically scans the project and the app is indexed and documented.
+    minimal = _doctor_report(root, "minimal")
+    full = _doctor_report(root, "full")
+    with _imported(root, "function_app") as module:
+        from azure_functions_openapi.spec import get_openapi_json
+
+        bindings = {
+            f.get_function_name(): b
+            for f in module.app.get_functions()
+            for b in f.get_bindings()
+            if b.type == "httpTrigger"
+        }
+        spec = json.loads(get_openapi_json(title="t", version="1"))
+
+    # Then: no Doctor rule fails, the contract rules were evaluated and passed, and every
+    # documented operation equals an indexed HTTP binding (route and methods).
+    assert [rid for rid, item in minimal.items() if item["status"] == "fail"] == []
+    assert [rid for rid, item in full.items() if item["status"] == "fail"] == []
+    assert {rid: full[rid]["status"] for rid in _CONTRACT_RULES} == dict.fromkeys(
+        _CONTRACT_RULES, "pass"
+    )
+    documented = {(path, method.upper()) for path, ops in spec["paths"].items() for method in ops}
+    indexed = {
+        (f"/api/{binding.route}", method.name.upper())
+        for name, binding in bindings.items()
+        if not name.startswith("openapi_")
+        for method in binding.methods
+    }
+    assert documented == indexed == {("/api/health", "GET"), ("/api/webhooks/inbound", "POST")}
+
+
+def test_doctor_flags_spec_built_before_routes_are_registered(tmp_path: Path) -> None:
+    # Given: a project whose entrypoint builds the spec before registering any blueprint, so
+    # the spec could not contain the routes (the missing routing evidence).
+    root = _generate(tmp_path, True, True, False)
+    entrypoint = root / "function_app.py"
+    source = entrypoint.read_text(encoding="utf-8")
+    early = "app = func.FunctionApp()\nfrom azure_functions_openapi import get_openapi_json\n"
+    early += 'SPEC = get_openapi_json(title="early", version="1")\n'
+    assert "app = func.FunctionApp()\n" in source
+    entrypoint.write_text(source.replace("app = func.FunctionApp()\n", early, 1), encoding="utf-8")
+
+    # When: Doctor scans it.
+    report = _doctor_report(root, "full")
+
+    # Then: the scan-before-spec rule warns for the intended reason; no other rule regresses.
+    flagged = {rid: item["status"] for rid, item in report.items() if item["status"] != "pass"}
+    assert flagged.get("check_scan_before_spec") == "warn"
+    assert "fail" not in flagged.values()
+    assert "built before endpoints were scanned" in str(report["check_scan_before_spec"]["value"])
+    assert report["check_scan_before_spec"]["file"] == "function_app.py"
+    assert report["check_endpoint_metadata"]["status"] == "pass"
