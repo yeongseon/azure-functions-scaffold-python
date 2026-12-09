@@ -503,13 +503,6 @@ def test_describe_scaffold_project_rejects_existing_target_without_overwrite(
         describe_scaffold_project("sample", tmp_path)
 
 
-def test_scaffold_project_renders_template_option(tmp_path: Path) -> None:
-    project_path = scaffold_project("sample", tmp_path, template_name="http")
-
-    assert project_path == tmp_path / "sample"
-    assert (project_path / "README.md").exists()
-
-
 def test_scaffold_project_rejects_unsupported_template_feature_before_writing(
     tmp_path: Path,
 ) -> None:
@@ -551,24 +544,30 @@ def test_scaffold_project_copies_non_template_files_byte_for_byte(
 
 
 @pytest.mark.parametrize(
-    ("template_name", "expected_function", "expected_service"),
+    ("template_name", "function_module", "expected_service", "expected_test"),
     [
-        ("http", "app/functions/health.py", "app/services/health_service.py"),
-        ("timer", "app/functions/timer.py", "app/services/maintenance_service.py"),
-        ("queue", "app/functions/queue.py", "app/services/queue_service.py"),
-        ("blob", "app/functions/blob.py", "app/services/blob_service.py"),
-        ("servicebus", "app/functions/servicebus.py", "app/services/servicebus_service.py"),
-        ("eventhub", "app/functions/eventhub.py", "app/services/eventhub_service.py"),
-        ("cosmosdb", "app/functions/cosmosdb.py", "app/services/cosmosdb_service.py"),
-        ("durable", "app/functions/durable.py", "app/services/durable_service.py"),
-        ("ai", "app/functions/ai.py", "app/services/ai_service.py"),
+        ("http", "health", "app/services/health_service.py", "tests/test_health.py"),
+        ("timer", "timer", "app/services/maintenance_service.py", "tests/test_timer.py"),
+        ("queue", "queue", "app/services/queue_service.py", "tests/test_queue.py"),
+        ("blob", "blob", "app/services/blob_service.py", "tests/test_blob.py"),
+        (
+            "servicebus",
+            "servicebus",
+            "app/services/servicebus_service.py",
+            "tests/test_servicebus.py",
+        ),
+        ("eventhub", "eventhub", "app/services/eventhub_service.py", "tests/test_eventhub.py"),
+        ("cosmosdb", "cosmosdb", "app/services/cosmosdb_service.py", "tests/test_cosmosdb.py"),
+        ("durable", "durable", "app/services/durable_service.py", "tests/test_durable.py"),
+        ("ai", "ai", "app/services/ai_service.py", "tests/test_ai.py"),
     ],
 )
 def test_scaffold_project_generates_expected_project_contract(
     tmp_path: Path,
     template_name: str,
-    expected_function: str,
+    function_module: str,
     expected_service: str,
+    expected_test: str,
 ) -> None:
     project_path = scaffold_project(
         f"{template_name}-sample",
@@ -584,14 +583,21 @@ def test_scaffold_project_generates_expected_project_contract(
 
     pyproject_text = (project_path / "pyproject.toml").read_text(encoding="utf-8")
     readme_text = (project_path / "README.md").read_text(encoding="utf-8")
+    function_app_text = (project_path / "function_app.py").read_text(encoding="utf-8")
 
+    assert project_path == tmp_path / f"{template_name}-sample"
     assert (project_path / "function_app.py").exists()
     assert (project_path / "host.json").exists()
     assert (project_path / "local.settings.json.example").exists()
     assert (project_path / "Makefile").exists()
     assert (project_path / ".github/workflows/ci.yml").exists()
-    assert (project_path / expected_function).exists()
+    assert (project_path / f"app/functions/{function_module}.py").exists()
     assert (project_path / expected_service).exists()
+    assert (project_path / expected_test).exists()
+    assert (
+        f"from app.functions.{function_module} import {function_module}_blueprint"
+        in function_app_text
+    )
     assert 'requires-python = ">=3.12,<3.15"' in pyproject_text
     assert "ruff>=0.11.0" in pyproject_text
     assert "mypy>=1.17.1" in pyproject_text
@@ -649,41 +655,6 @@ def test_binding_templates_include_extension_bundle(tmp_path: Path, template_nam
 
     host_config = json.loads((project_path / "host.json").read_text(encoding="utf-8"))
     assert host_config["extensionBundle"]["id"] == "Microsoft.Azure.Functions.ExtensionBundle"
-
-
-def test_scaffold_project_renders_timer_template_option(tmp_path: Path) -> None:
-    project_path = scaffold_project("sample-job", tmp_path, template_name="timer")
-
-    assert project_path == tmp_path / "sample-job"
-    assert (project_path / "app/functions/timer.py").exists()
-    assert (project_path / "tests/test_timer.py").exists()
-    function_app_text = (project_path / "function_app.py").read_text(encoding="utf-8")
-    assert "from app.functions.timer import timer_blueprint" in function_app_text
-
-
-@pytest.mark.parametrize(
-    ("template_name", "expected_module", "expected_test"),
-    [
-        ("queue", "app/functions/queue.py", "tests/test_queue.py"),
-        ("blob", "app/functions/blob.py", "tests/test_blob.py"),
-        ("servicebus", "app/functions/servicebus.py", "tests/test_servicebus.py"),
-        ("eventhub", "app/functions/eventhub.py", "tests/test_eventhub.py"),
-        ("cosmosdb", "app/functions/cosmosdb.py", "tests/test_cosmosdb.py"),
-        ("durable", "app/functions/durable.py", "tests/test_durable.py"),
-        ("ai", "app/functions/ai.py", "tests/test_ai.py"),
-    ],
-)
-def test_scaffold_project_renders_additional_trigger_templates(
-    tmp_path: Path,
-    template_name: str,
-    expected_module: str,
-    expected_test: str,
-) -> None:
-    project_path = scaffold_project("sample-worker", tmp_path, template_name=template_name)
-
-    assert project_path == tmp_path / "sample-worker"
-    assert (project_path / expected_module).exists()
-    assert (project_path / expected_test).exists()
 
 
 def test_list_presets_returns_supported_presets() -> None:

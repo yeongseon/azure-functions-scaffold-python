@@ -1122,33 +1122,41 @@ class TestDeriveResourceNames:
 # ---------------------------------------------------------------------------
 
 
-def test_add_resource_creates_all_files(tmp_path: Path) -> None:
+def test_add_resource_generates_all_valid_resource_files(tmp_path: Path) -> None:
     project_root = scaffold_project("sample", tmp_path)
 
     created = add_resource(project_root=project_root, resource_name="products")
 
-    assert (project_root / "app/functions/products.py").exists()
-    assert (project_root / "app/services/products_service.py").exists()
-    assert (project_root / "app/schemas/products.py").exists()
-    assert (project_root / "tests/test_products.py").exists()
     assert len(created) == 4
-
-
-def test_add_resource_blueprint_content_is_valid_python(tmp_path: Path) -> None:
-    project_root = scaffold_project("sample", tmp_path)
-    add_resource(project_root=project_root, resource_name="products")
-
-    blueprint_text = (project_root / "app/functions/products.py").read_text(encoding="utf-8")
-    # Verify it compiles (valid Python syntax)
-    compile(blueprint_text, "products.py", "exec")
-    # Verify key content
-    assert "products_blueprint" in blueprint_text
-    assert "list_products" in blueprint_text
-    assert "get_product" in blueprint_text
-    assert "create_product" in blueprint_text
-    assert "update_product" in blueprint_text
-    assert "delete_product" in blueprint_text
-    assert "from app.services.products_service import products_store" in blueprint_text
+    # Each file exists (read_text fails otherwise), compiles, and carries its key symbols.
+    expected = {
+        "app/functions/products.py": [
+            "products_blueprint",
+            "list_products",
+            "get_product",
+            "create_product",
+            "update_product",
+            "delete_product",
+            "from app.services.products_service import products_store",
+        ],
+        "app/services/products_service.py": [
+            "ProductsStore",
+            "products_store",
+            "def create",
+            "def delete",
+        ],
+        "app/schemas/products.py": [
+            "CreateProductRequest",
+            "UpdateProductRequest",
+            "ProductResponse",
+        ],
+        "tests/test_products.py": ["TestListProduct", "TestCreateProduct", "TestDeleteProduct"],
+    }
+    for relative, symbols in expected.items():
+        text = (project_root / relative).read_text(encoding="utf-8")
+        compile(text, relative, "exec")
+        for symbol in symbols:
+            assert symbol in text, f"{relative}: {symbol}"
 
 
 def test_add_resource_blueprint_guards_non_dict_json(tmp_path: Path) -> None:
@@ -1159,40 +1167,6 @@ def test_add_resource_blueprint_guards_non_dict_json(tmp_path: Path) -> None:
     blueprint_text = (project_root / "app/functions/products.py").read_text(encoding="utf-8")
     assert "isinstance(body, dict)" in blueprint_text
     assert "Request body must be a JSON object" in blueprint_text
-
-
-def test_add_resource_service_content_is_valid_python(tmp_path: Path) -> None:
-    project_root = scaffold_project("sample", tmp_path)
-    add_resource(project_root=project_root, resource_name="products")
-
-    service_text = (project_root / "app/services/products_service.py").read_text(encoding="utf-8")
-    compile(service_text, "products_service.py", "exec")
-    assert "ProductsStore" in service_text
-    assert "products_store" in service_text
-    assert "def create" in service_text
-    assert "def delete" in service_text
-
-
-def test_add_resource_schema_content_is_valid_python(tmp_path: Path) -> None:
-    project_root = scaffold_project("sample", tmp_path)
-    add_resource(project_root=project_root, resource_name="products")
-
-    schema_text = (project_root / "app/schemas/products.py").read_text(encoding="utf-8")
-    compile(schema_text, "products.py", "exec")
-    assert "CreateProductRequest" in schema_text
-    assert "UpdateProductRequest" in schema_text
-    assert "ProductResponse" in schema_text
-
-
-def test_add_resource_test_content_is_valid_python(tmp_path: Path) -> None:
-    project_root = scaffold_project("sample", tmp_path)
-    add_resource(project_root=project_root, resource_name="products")
-
-    test_text = (project_root / "tests/test_products.py").read_text(encoding="utf-8")
-    compile(test_text, "test_products.py", "exec")
-    assert "TestListProduct" in test_text
-    assert "TestCreateProduct" in test_text
-    assert "TestDeleteProduct" in test_text
 
 
 def test_add_resource_registers_blueprint(tmp_path: Path) -> None:
@@ -1436,24 +1410,20 @@ def test_describe_add_resource_excludes_existing_test_file(tmp_path: Path) -> No
 # ---------------------------------------------------------------------------
 
 
-def test_add_route_creates_blueprint_and_test(tmp_path: Path) -> None:
+def test_add_route_creates_valid_blueprint_and_test(tmp_path: Path) -> None:
     project_root = scaffold_project("sample", tmp_path)
 
     route_path = add_route(project_root=project_root, route_name="status")
 
     assert route_path == project_root / "app/functions/status.py"
-    assert (project_root / "tests/test_status.py").exists()
-
-
-def test_add_route_blueprint_content_is_valid_python(tmp_path: Path) -> None:
-    project_root = scaffold_project("sample", tmp_path)
-    add_route(project_root=project_root, route_name="status")
-
-    blueprint_text = (project_root / "app/functions/status.py").read_text(encoding="utf-8")
+    blueprint_text = route_path.read_text(encoding="utf-8")
     compile(blueprint_text, "status.py", "exec")
     assert "status_blueprint" in blueprint_text
     assert 'route="status"' in blueprint_text
     assert 'body="TODO: implement status"' in blueprint_text
+    test_text = (project_root / "tests/test_status.py").read_text(encoding="utf-8")
+    compile(test_text, "test_status.py", "exec")
+    assert "test_status_returns_placeholder_response" in test_text
 
 
 def test_add_route_blueprint_imports_follow_pep8_grouping(tmp_path: Path) -> None:
@@ -1464,15 +1434,6 @@ def test_add_route_blueprint_imports_follow_pep8_grouping(tmp_path: Path) -> Non
     stdlib_index = blueprint_text.index("import logging")
     third_party_index = blueprint_text.index("import azure.functions as func")
     assert stdlib_index < third_party_index
-
-
-def test_add_route_test_content_is_valid_python(tmp_path: Path) -> None:
-    project_root = scaffold_project("sample", tmp_path)
-    add_route(project_root=project_root, route_name="status")
-
-    test_text = (project_root / "tests/test_status.py").read_text(encoding="utf-8")
-    compile(test_text, "test_status.py", "exec")
-    assert "test_status_returns_placeholder_response" in test_text
 
 
 def test_add_route_registers_blueprint(tmp_path: Path) -> None:
