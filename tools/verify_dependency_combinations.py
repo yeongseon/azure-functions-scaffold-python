@@ -25,6 +25,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from typing import Any, cast
 
 from azure_functions_scaffold import __version__
 from azure_functions_scaffold.packages import AZURE_FUNCTIONS_SPECS, SUPPORTED_PACKAGES
@@ -172,8 +173,7 @@ def build_record() -> dict[str, object]:
 
 
 def render_docs(record: dict[str, object]) -> str:
-    combos = record["combinations"]
-    assert isinstance(combos, list)
+    combos = cast("list[dict[str, Any]]", record["combinations"])
     lines = [
         "# Tested dependency combinations",
         "",
@@ -204,8 +204,7 @@ def render_docs(record: dict[str, object]) -> str:
         "| --- | --- | --- | --- |",
     ]
     for combo in combos:
-        resolved = combo["resolved"]
-        assert isinstance(resolved, dict)
+        resolved = cast("dict[str, str]", combo["resolved"])
         versions = ", ".join(f"`{n}` {v}" for n, v in resolved.items())
         lines.append(
             f"| `{combo['case']}` | {combo['resolution']} | {combo['python']} | {versions} |"
