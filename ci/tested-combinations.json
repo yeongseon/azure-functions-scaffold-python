@@ -1,0 +1,584 @@
+{
+  "schema": 1,
+  "scaffold_version": "0.9.1",
+  "verified_on": "2026-12-09",
+  "python_minor": "3.11",
+  "declared": {
+    "azure-functions": ">=1.21.0,<2.0.0",
+    "azure-functions-logging": ">=0.14.0",
+    "azure-functions-openapi": ">=0.32.1",
+    "azure-functions-validation": ">=0.14.0",
+    "azure-functions-doctor": ">=0.22.0",
+    "azure-functions-durable": ">=1.2.9",
+    "azure-functions-langgraph": ">=0.10.0",
+    "azure-functions (python<3.13)": ">=1.21.0,<2.0.0"
+  },
+  "resolution_modes": {
+    "minimum": "uv pip install --resolution lowest-direct (declared floors of direct dependencies)",
+    "latest": "uv pip install (newest releases allowed by the declared specifiers)"
+  },
+  "combinations": [
+    {
+      "case": "http",
+      "template": "http",
+      "openapi": false,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0"
+      },
+      "probe": {
+        "functions": [
+          "health",
+          "receive_webhook"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "http",
+      "template": "http",
+      "openapi": false,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0"
+      },
+      "probe": {
+        "functions": [
+          "health",
+          "receive_webhook"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "http+openapi",
+      "template": "http",
+      "openapi": true,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0",
+        "azure-functions-openapi": "0.32.1",
+        "pydantic": "2.14.4"
+      },
+      "probe": {
+        "functions": [
+          "health",
+          "openapi_docs",
+          "openapi_openapi_json",
+          "openapi_openapi_yaml",
+          "receive_webhook"
+        ],
+        "openapi_paths": [
+          "/api/health",
+          "/api/webhooks/inbound"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "case": "http+openapi",
+      "template": "http",
+      "openapi": true,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0",
+        "azure-functions-openapi": "0.32.1",
+        "pydantic": "2.14.4"
+      },
+      "probe": {
+        "functions": [
+          "health",
+          "openapi_docs",
+          "openapi_openapi_json",
+          "openapi_openapi_yaml",
+          "receive_webhook"
+        ],
+        "openapi_paths": [
+          "/api/health",
+          "/api/webhooks/inbound"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "case": "http+validation",
+      "template": "http",
+      "openapi": false,
+      "validation": true,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0",
+        "azure-functions-validation": "0.14.0",
+        "pydantic": "2.0"
+      },
+      "probe": {
+        "functions": [
+          "health",
+          "receive_webhook"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "http+validation",
+      "template": "http",
+      "openapi": false,
+      "validation": true,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0",
+        "azure-functions-validation": "0.18.0",
+        "pydantic": "2.14.4"
+      },
+      "probe": {
+        "functions": [
+          "health",
+          "receive_webhook"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "http+openapi+validation",
+      "template": "http",
+      "openapi": true,
+      "validation": true,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0",
+        "azure-functions-openapi": "0.32.1",
+        "azure-functions-validation": "0.14.0",
+        "pydantic": "2.11.0"
+      },
+      "probe": {
+        "functions": [
+          "health",
+          "openapi_docs",
+          "openapi_openapi_json",
+          "openapi_openapi_yaml",
+          "receive_webhook"
+        ],
+        "openapi_paths": [
+          "/api/health",
+          "/api/webhooks/inbound"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "case": "http+openapi+validation",
+      "template": "http",
+      "openapi": true,
+      "validation": true,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0",
+        "azure-functions-openapi": "0.32.1",
+        "azure-functions-validation": "0.18.0",
+        "pydantic": "2.14.4"
+      },
+      "probe": {
+        "functions": [
+          "health",
+          "openapi_docs",
+          "openapi_openapi_json",
+          "openapi_openapi_yaml",
+          "receive_webhook"
+        ],
+        "openapi_paths": [
+          "/api/health",
+          "/api/webhooks/inbound"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "case": "langgraph",
+      "template": "langgraph",
+      "openapi": false,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-langgraph": "0.10.0",
+        "langgraph": "1.0.0",
+        "pydantic": "2.14.4"
+      },
+      "probe": {
+        "functions": [
+          "aflg_echo_agent_invoke",
+          "aflg_echo_agent_state",
+          "aflg_echo_agent_stream",
+          "aflg_health",
+          "aflg_health_details"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "langgraph",
+      "template": "langgraph",
+      "openapi": false,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-langgraph": "0.17.0",
+        "langgraph": "1.3.0",
+        "pydantic": "2.14.4"
+      },
+      "probe": {
+        "functions": [
+          "aflg_echo_agent_invoke",
+          "aflg_echo_agent_state",
+          "aflg_echo_agent_stream",
+          "aflg_health",
+          "aflg_health_details"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "ai",
+      "template": "ai",
+      "openapi": false,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0",
+        "openai": "1.0.0",
+        "pydantic": "2.14.4"
+      },
+      "probe": {
+        "functions": [
+          "chat"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "ai",
+      "template": "ai",
+      "openapi": false,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0",
+        "openai": "3.66.0",
+        "pydantic": "2.14.4"
+      },
+      "probe": {
+        "functions": [
+          "chat"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "durable",
+      "template": "durable",
+      "openapi": false,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0",
+        "azure-functions-durable": "1.2.9"
+      },
+      "probe": {
+        "functions": [
+          "hello_orchestrator",
+          "http_start",
+          "say_hello"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "durable",
+      "template": "durable",
+      "openapi": false,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0",
+        "azure-functions-durable": "1.7.0"
+      },
+      "probe": {
+        "functions": [
+          "hello_orchestrator",
+          "http_start",
+          "say_hello"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "timer",
+      "template": "timer",
+      "openapi": false,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0"
+      },
+      "probe": {
+        "functions": [
+          "cleanup"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "timer",
+      "template": "timer",
+      "openapi": false,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0"
+      },
+      "probe": {
+        "functions": [
+          "cleanup"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "queue",
+      "template": "queue",
+      "openapi": false,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0"
+      },
+      "probe": {
+        "functions": [
+          "process_queue_message"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "queue",
+      "template": "queue",
+      "openapi": false,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0"
+      },
+      "probe": {
+        "functions": [
+          "process_queue_message"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "blob",
+      "template": "blob",
+      "openapi": false,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0"
+      },
+      "probe": {
+        "functions": [
+          "process_blob"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "blob",
+      "template": "blob",
+      "openapi": false,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0"
+      },
+      "probe": {
+        "functions": [
+          "process_blob"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "servicebus",
+      "template": "servicebus",
+      "openapi": false,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0"
+      },
+      "probe": {
+        "functions": [
+          "process_servicebus_message"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "servicebus",
+      "template": "servicebus",
+      "openapi": false,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0"
+      },
+      "probe": {
+        "functions": [
+          "process_servicebus_message"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "eventhub",
+      "template": "eventhub",
+      "openapi": false,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0"
+      },
+      "probe": {
+        "functions": [
+          "process_event"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "eventhub",
+      "template": "eventhub",
+      "openapi": false,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0"
+      },
+      "probe": {
+        "functions": [
+          "process_event"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "cosmosdb",
+      "template": "cosmosdb",
+      "openapi": false,
+      "validation": false,
+      "resolution": "minimum",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0"
+      },
+      "probe": {
+        "functions": [
+          "process_cosmos_changes"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    },
+    {
+      "case": "cosmosdb",
+      "template": "cosmosdb",
+      "openapi": false,
+      "validation": false,
+      "resolution": "latest",
+      "python": "3.11.15",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0"
+      },
+      "probe": {
+        "functions": [
+          "process_cosmos_changes"
+        ],
+        "openapi_paths": null
+      },
+      "status": "passed"
+    }
+  ]
+}
