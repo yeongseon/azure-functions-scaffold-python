@@ -31,6 +31,9 @@ python -m pytest -q
 
 生成結果の概要: `http`、`strict`、Python `3.11`、`openapi, validation, doctor`。
 未変更のスターターのテスト結果は **10 passed** です。
+生成とテストに Azure アカウントは不要です。生成コマンドは依存関係をインストールせず、ホストも起動しません。
+プロジェクト名は英数字で始め、文字、数字、ハイフン、アンダースコアのみを使用します。
+オプションは `afs api new --help`、プリセットと機能フラグは `afs advanced new --help` で確認してください。
 
 HTTP 実行には [Core Tools v4](https://learn.microsoft.com/azure/azure-functions/functions-run-local) が必要です。
 `my-api/local.settings.json` に以下を保存し、コミットしないでください:
@@ -47,6 +50,7 @@ HTTP 実行には [Core Tools v4](https://learn.microsoft.com/azure/azure-functi
 
 これは **HTTP ヘルスチェック専用**です。ストレージを使うワーカーには使用しないでください。
 生成された例の `UseDevelopmentStorage=true` を使う場合は Azurite を先に起動します。
+ヘルスチェックに Webhook シークレットや Azure 資格情報は不要です。ローカル要求では既定で関数キーが強制されません。
 環境を有効にしたままプロジェクト内で実行します:
 
 ```bash
@@ -86,16 +90,18 @@ Python v2 プロジェクトの生成と拡張。[対応バージョン](docs/gu
 ## 機能
 
 統合とツールの選択は [Features & Presets](docs/guide/features.md) を参照してください。
+`afs` は `azure-functions-scaffold` の短い別名です。[CLI リファレンス](docs/reference/cli.md)。
 
 ## 生成される構成
 
-HTTP スターターは `app/functions/`, `app/services/`, `app/schemas/` を分離します。
-[全体構成](docs/guide/project-structure.md)。
+HTTP スターターは `app/functions/`, `app/services/`, `app/schemas/`, `app/core/` を分離し、
+`function_app.py`、設定例、依存関係とテストを含みます。[検証済みの全体構成と各層の役割](docs/guide/project-structure.md#tree-view)。
 
 ## テンプレート
 
 `http`, `timer`, `queue`, `blob`, `servicebus`, `eventhub`, `cosmosdb`, `durable`,
 `ai`, `langgraph` のコマンドとサービス要件は [Templates](docs/guide/templates.md) に集約しています。
+公開版と `main` では認証の既定値が異なる場合があります。[生成アプリのセキュリティ](docs/guide/security.md)。
 
 ## オプション機能
 
@@ -105,16 +111,21 @@ HTTP スターターは `app/functions/`, `app/services/`, `app/schemas/` を分
 ## プロジェクトの拡張
 
 [拡張とプレビュー](docs/guide/expanding.md)。CLI の更新は既存アプリを書き換えません。
+[ルート](docs/reference/cli.md#api-add-route)、[CRUD リソース](docs/reference/cli.md#api-add-resource)、
+[関数と非 HTTP トリガー](docs/guide/expanding.md#add-commands)、[書き込みなしのプレビュー](docs/guide/expanding.md#dry-run)を選べます。
 別ディレクトリに生成し差分を確認してください。[再生成時の注意](docs/guide/security.md)。
 
 ## デプロイ
 
 ローカル検証後に[デプロイガイド](docs/deployment.md)へ。秘密情報はコミットしないでください。
+[デプロイ前チェック](docs/guide/deploying.md)も確認してください。Azure デプロイとクラウド認証は未検証です。
 
 ## ドキュメント
 
 [ドキュメントサイト](https://yeongseon.dev/azure-functions-python/scaffold/) ·
 [CLI リファレンス](docs/reference/cli.md) · [トラブルシューティング](docs/guide/troubleshooting.md)
+
+[開始ガイド](docs/guide/getting-started.md) · [プロジェクト構成](docs/guide/project-structure.md) · [テンプレート](docs/guide/templates.md)
 
 ## 開発
 
