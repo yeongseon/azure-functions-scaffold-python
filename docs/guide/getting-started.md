@@ -68,7 +68,8 @@ Install dependencies into the active environment:
 
 ```bash
 cd my-api
-python -m pip install -e .
+python -m pip install -e '.[dev]'
+python -m pytest -q
 ```
 
 Create `local.settings.json` in `my-api/` with this content for the **HTTP health
@@ -120,8 +121,8 @@ The verified response is HTTP **200**, with `Content-Type: application/json`:
 {"status": "ok"}
 ```
 
-The verification run used `func start --port 7084` and requested
-`http://localhost:7084/api/health` to avoid another local host. The unmodified
+The fresh verification run used `func start --port 7097` and requested
+`http://localhost:7097/api/health` to avoid another local host. The unmodified
 default is port 7071. Stop the host with Ctrl+C when finished.
 
 !!! warning "Local success is not deployment security"
@@ -130,14 +131,35 @@ default is port 7071. Stop the host with Ctrl+C when finished.
     and also checks an HMAC signature. Neither strict tooling nor a successful
     health response makes the application production-secure.
 
+### Validate without a local host
+
+The commands above install the generated project's development dependencies and
+run its own tests. A fresh PyPI 0.9.1 generation on Python 3.11.15 reported:
+
+```text
+HTTP starter: 10 passed in 0.20s
+Timer starter: 1 passed in 0.07s
+```
+
+Both generated `function_app.py` modules also imported successfully after
+dependency installation. The timer check used
+`afs worker timer my-job --python-version 3.11`, then installed `'.[dev]'` and
+ran pytest in `my-job/`.
+This verifies generated code and unit behavior, not a timer firing, storage
+listeners or Azure execution. No Azure resources were created.
+
 ### API documentation URLs
 
-The API starter generates `/api/docs`, `/api/openapi.json` and
-`/api/openapi.yaml` through `register_openapi_routes`. The documentation routes
-and the Swagger spec URL follow `host.json`'s `extensions.http.routePrefix`
-(default `api`; an empty prefix serves `/docs` and `/openapi.json`). Their
-anonymous access level is unchanged. The health request above is the first-run
-acceptance check; it does not certify Swagger or every generated endpoint.
+Published 0.9.1 generates `/api/docs`, `/api/openapi.json` and
+`/api/openapi.yaml` as explicit routes in `function_app.py`. All returned HTTP
+200 in the fresh verification run on port 7097, as did health. The generated
+Swagger page hard-codes `/api/openapi.json`: keep the default `api` prefix for
+this published walkthrough. Endpoint availability does not certify the full
+Swagger interaction or every operation in the schema.
+
+Repository `main` instead uses `register_openapi_routes` and derives the Swagger
+spec URL from `host.json`'s route prefix. That generated behavior is unreleased,
+not part of the PyPI 0.9.1 verification above.
 
 ### What's Next?
 
