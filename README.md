@@ -24,6 +24,7 @@ python -m pip install azure-functions-scaffold
 On Windows activate with `.venv\Scripts\Activate.ps1` in PowerShell instead.
 Verified against the latest published **PyPI 0.9.1**, not a source checkout.
 Repository `main` contains unreleased changes; inspect your installed output.
+Python 3.10 resolves an older package; use a supported interpreter.
 
 ## Quick Start
 
@@ -39,6 +40,10 @@ python -m pytest -q
 Expected summary: template `http`, preset `strict`, Python `3.11`, features
 `openapi, validation, doctor`. The unmodified published starter reports
 **10 passed**. Generation does not install dependencies or start a host.
+Project names must start with an alphanumeric character and contain only letters,
+numbers, hyphens or underscores. Use `afs api new --help` to inspect options;
+presets and feature flags belong to `afs advanced new --help`, not `afs api new`.
+See the [command and option reference](docs/reference/cli.md#command-overview).
 
 For a real HTTP request, install [Azure Functions Core Tools v4](https://learn.microsoft.com/azure/azure-functions/functions-run-local),
 then create an ignored `local.settings.json` in `my-api/`:
@@ -141,11 +146,11 @@ service configuration; provisioning files under `infra/` are user-provided.
 
 ### Add a route
 
-See [CLI Reference](docs/reference/cli.md) for lightweight route generation.
+See [CLI Reference](docs/reference/cli.md#api-add-route) for lightweight route generation.
 
 ### Add a resource
 
-See [CLI Reference](docs/reference/cli.md) for CRUD resource generation.
+See [CLI Reference](docs/reference/cli.md#api-add-resource) for CRUD resource generation.
 
 ### Add a function
 
@@ -177,20 +182,38 @@ configuration. Azure deployment and cloud authentication were not verified here.
 
 For source-checkout setup and repository checks, see [Contributing](CONTRIBUTING.md#local-development-quickstart).
 These are separate from installing the published CLI and testing your generated app.
+Use `make install`, `make doctor` (read-only), `make check-all`, `make docs` and
+`make build`. For jobs with their own interpreter, `make install-ci PYTHON=python3.12`
+installs the `dev` and `docs` extras there instead of creating the Hatch environment.
 
 ## Ecosystem
 
-Part of the Azure Functions Python DX Toolkit. Scaffold owns generation; runtime
-integrations belong to the packages listed in [Features & Presets](docs/guide/features.md).
+Part of the Azure Functions Python DX Toolkit. Scaffold owns generation, not
+runtime behavior. The cookbook supplies runnable dogfood examples.
+
+| Package | Role |
+|---------|------|
+| [azure-functions-openapi-python](https://github.com/yeongseon/azure-functions-openapi-python) | OpenAPI spec generation and Swagger UI |
+| [azure-functions-validation-python](https://github.com/yeongseon/azure-functions-validation-python) | Request/response validation and serialization |
+| [azure-functions-db-python](https://github.com/yeongseon/azure-functions-db-python) | SQLAlchemy-powered DB helpers: poll-based pseudo trigger and input/output/client injection |
+| [azure-functions-langgraph-python](https://github.com/yeongseon/azure-functions-langgraph-python) | LangGraph deployment adapter for Azure Functions |
+| **azure-functions-scaffold-python** | Project scaffolding CLI |
+| [azure-functions-logging-python](https://github.com/yeongseon/azure-functions-logging-python) | Structured logging and observability |
+| [azure-functions-doctor-python](https://github.com/yeongseon/azure-functions-doctor-python) | Pre-deploy diagnostic CLI |
+| [azure-functions-cookbook-python](https://github.com/yeongseon/azure-functions-cookbook-python) | Runnable recipes exercising the toolkit |
 
 ## For AI Coding Assistants
 
-See [llms.txt](llms.txt) and [llms-full.txt](llms-full.txt) for CLI context.
+See [llms.txt](llms.txt) for concise CLI context and [llms-full.txt](llms-full.txt)
+for the complete command, option and workflow reference.
 Check installed CLI help for version-specific options.
 
 ## Contributing
 
 See [Contributing](CONTRIBUTING.md) for setup and the contribution workflow.
+Newcomers are welcome: browse [good first issue](https://github.com/yeongseon/azure-functions-scaffold-python/labels/good%20first%20issue)
+and [help wanted](https://github.com/yeongseon/azure-functions-scaffold-python/labels/help%20wanted),
+or suggest a small documentation improvement even when those lists are empty.
 
 ## Disclaimer
 
