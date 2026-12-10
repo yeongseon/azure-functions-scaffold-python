@@ -31,6 +31,9 @@ python -m pytest -q
 
 生成摘要：`http`、`strict`、Python `3.11`、`openapi, validation, doctor`。
 未修改的启动项目测试结果为 **10 passed**。
+生成和测试不需要 Azure 账户。生成命令不会安装依赖项或启动宿主。
+项目名必须以字母或数字开头，且只能包含字母、数字、连字符或下划线。
+使用 `afs api new --help` 查看选项；预设和功能标志见 `afs advanced new --help`。
 
 HTTP 运行需要 [Core Tools v4](https://learn.microsoft.com/azure/azure-functions/functions-run-local)。
 将以下内容保存到 `my-api/local.settings.json`，不要提交此文件：
@@ -47,6 +50,7 @@ HTTP 运行需要 [Core Tools v4](https://learn.microsoft.com/azure/azure-functi
 
 此设置**仅用于 HTTP 健康检查**，不要用于依赖存储的工作进程。
 若保留生成示例中的 `UseDevelopmentStorage=true`，请先启动 Azurite。
+健康检查不需要 Webhook 密钥或 Azure 凭据。本地请求默认不强制要求函数密钥。
 在已激活的环境中，从项目目录运行：
 
 ```bash
@@ -86,16 +90,18 @@ GitHub Actions 通过 `--github-actions` 选择启用。[对比](README.md#why-a
 ## 功能
 
 集成和工具选项见 [Features & Presets](docs/guide/features.md)。
+`afs` 是 `azure-functions-scaffold` 的简短别名。参见 [CLI 参考](docs/reference/cli.md)。
 
 ## 生成结果
 
-HTTP 启动项目分离 `app/functions/`, `app/services/`, `app/schemas/`。
-[完整结构](docs/guide/project-structure.md)。
+HTTP 启动项目分离 `app/functions/`, `app/services/`, `app/schemas/`, `app/core/`，
+并包含 `function_app.py`、设置示例、依赖项和测试。参见[已验证的完整结构及各层职责](docs/guide/project-structure.md#tree-view)。
 
 ## 模板
 
 `http`, `timer`, `queue`, `blob`, `servicebus`, `eventhub`, `cosmosdb`, `durable`,
 `ai`, `langgraph` 的命令及服务要求统一维护于 [Templates](docs/guide/templates.md)。
+发布版本和 `main` 的身份验证默认值可能不同。参见[生成应用的安全指南](docs/guide/security.md)。
 
 ## 可选功能
 
@@ -105,16 +111,21 @@ HTTP 启动项目分离 `app/functions/`, `app/services/`, `app/schemas/`。
 ## 扩展项目
 
 见[扩展与预览](docs/guide/expanding.md)。升级 CLI 不会修改现有项目。
+可选择添加[路由](docs/reference/cli.md#api-add-route)、[CRUD 资源](docs/reference/cli.md#api-add-resource)、
+[函数和非 HTTP 触发器](docs/guide/expanding.md#add-commands)，或[只预览而不写入文件](docs/guide/expanding.md#dry-run)。
 请生成到新目录并比较差异。[重新生成与安全](docs/guide/security.md)。
 
 ## 部署
 
 本地验证后遵循[部署指南](docs/deployment.md)。不要提交密钥。
+请检查[部署前清单](docs/guide/deploying.md)。未验证 Azure 部署或云端身份验证。
 
 ## 文档
 
 [文档网站](https://yeongseon.dev/azure-functions-python/scaffold/) ·
 [CLI 参考](docs/reference/cli.md) · [故障排除](docs/guide/troubleshooting.md)
+
+[入门指南](docs/guide/getting-started.md) · [项目结构](docs/guide/project-structure.md) · [模板](docs/guide/templates.md)
 
 ## 开发
 
