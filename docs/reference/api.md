@@ -1,3 +1,7 @@
+---
+description: Explore the Python API for generating and inspecting Azure Functions Python v2 projects with Azure Functions Scaffold.
+---
+
 # API Reference
 
 This page documents the Python API surface for `azure-functions-scaffold`.

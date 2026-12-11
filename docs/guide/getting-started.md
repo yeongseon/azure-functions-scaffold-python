@@ -1,3 +1,7 @@
+---
+description: Install the published Azure Functions Scaffold CLI, generate an HTTP starter, install its dependencies, and verify the first local request.
+---
+
 # Getting Started
 
 > New here? See [Why `afs new` instead of `func init`?](https://github.com/yeongseon/azure-functions-scaffold-python/blob/main/README.md#why-afs-new-instead-of-func-init) in the README for context on how this scaffolder differs from Azure Functions Core Tools.
