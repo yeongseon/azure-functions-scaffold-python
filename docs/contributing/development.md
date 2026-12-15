@@ -9,7 +9,9 @@ Ensure you have the following installed on your system:
 - Python 3.11 or newer (the project supports `>=3.11,<3.15`)
 - Git
 - GNU Make
-- Hatch (installed automatically via `make install`)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) on `PATH`; `make install` uses it to create `.venv` and install Hatch
+- Hatch (installed into `.venv` by `make install`)
+- A POSIX shell: Linux, macOS or WSL 2. Native PowerShell cannot run `make`; see [Contributing](https://github.com/yeongseon/azure-functions-scaffold-python/blob/main/CONTRIBUTING.md#local-development-quickstart) for the unverified manual sequence.
 
 ## Setup
 
@@ -42,8 +44,8 @@ Use these commands to manage your development workflow:
 
 | Target | Description |
 | :--- | :--- |
-| `make install` | Initial setup (venv, hatch, pre-commit hooks); Hatch is installed only if missing |
-| `make install-ci` | Install the project with its `dev` and `docs` extras into the selected `PYTHON`, without Hatch (for jobs that provision their own Python) |
+| `make install` | Initial setup (venv, hatch, pre-commit hooks); creates `.venv` with `uv venv` and installs Hatch with `uv pip` only while missing, so a bootstrapped checkout needs no uv. `PYTHON` selects the interpreter that builds `.venv`; Hatch's default environment stays on Python 3.11 and uses the uv installer |
+| `make install-ci` | Install the project with its `dev` and `docs` extras into the selected `PYTHON` with uv, without Hatch (for jobs that provision their own Python) |
 | `make doctor` | Read-only check of the required tools (Python 3.11+, Hatch, git); lists `func` and `azurite` as optional |
 | `make format` | Format code using Ruff |
 | `make lint` | Run style checks and type analysis |
