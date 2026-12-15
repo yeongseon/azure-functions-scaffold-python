@@ -4,13 +4,14 @@ import hashlib
 import hmac
 import json
 import os
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import azure.functions as func
 
 from app.functions.webhooks import receive_webhook
-from app.services.webhook_service import webhook_store
+from app.services.webhook_service import EXAMPLE_WEBHOOK_SECRET, webhook_store
 
 CONTEXT = SimpleNamespace(
     invocation_id="test",
@@ -267,6 +268,49 @@ class TestWebhookSignatureVerification:
         assert response.status_code == 503
         body = json.loads(response.get_body())
         assert body["error"] == "Webhook signing secret not configured"
+
+    def test_rejects_example_placeholder_secret(self) -> None:
+        webhook_store.clear()
+        signature = _sign(VALID_PAYLOAD, EXAMPLE_WEBHOOK_SECRET)
+
+        with patch.dict(os.environ, {"WEBHOOK_SECRET": EXAMPLE_WEBHOOK_SECRET}):
+            request = _make_request(
+                "POST",
+                "http://localhost/api/webhooks/inbound",
+                body=VALID_PAYLOAD,
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Signature": signature,
+                },
+            )
+            response = receive_webhook(request, CONTEXT)
+
+        assert response.status_code == 503
+        assert json.loads(response.get_body()) == {
+            "error": "Webhook signing secret not configured"
+        }
+        assert EXAMPLE_WEBHOOK_SECRET not in response.get_body().decode()
+        assert webhook_store.list_recent() == []
+
+    def test_returns_503_when_secret_is_blank(self) -> None:
+        webhook_store.clear()
+
+        with patch.dict(os.environ, {"WEBHOOK_SECRET": "   "}):
+            request = _make_request(
+                "POST",
+                "http://localhost/api/webhooks/inbound",
+                body=VALID_PAYLOAD,
+                headers={"Content-Type": "application/json"},
+            )
+            response = receive_webhook(request, CONTEXT)
+
+        assert response.status_code == 503
+
+    def test_example_settings_file_ships_the_rejected_placeholder(self) -> None:
+        example = Path(__file__).resolve().parent.parent / "local.settings.json.example"
+        shipped = json.loads(example.read_text())["Values"]["WEBHOOK_SECRET"]
+
+        assert shipped == EXAMPLE_WEBHOOK_SECRET
 {% if include_validation %}
 
     def test_returns_401_before_422_when_secret_set(self) -> None:

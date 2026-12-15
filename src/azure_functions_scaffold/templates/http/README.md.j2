@@ -70,7 +70,9 @@ per-user quotas, provider budgets and cost alerts before adding a billable backe
 
 `WEBHOOK_SECRET` is required for `POST /api/webhooks/inbound`.
 Set it in `local.settings.json` for local development by copying the placeholder from `local.settings.json.example` and replacing it with a strong random string.
-Until `WEBHOOK_SECRET` is configured, the webhook endpoint returns `503 Service Unavailable`.
+Until `WEBHOOK_SECRET` is configured with your own value, the webhook endpoint returns `503 Service Unavailable`.
+The placeholder from `local.settings.json.example` is rejected the same way, so a copied example value cannot sign requests.
+Generate a strong value with `python -c "import secrets; print(secrets.token_hex(32))"`.
 
 {% if include_validation %}
 ## Validation
