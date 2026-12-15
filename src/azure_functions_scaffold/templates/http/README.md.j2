@@ -11,7 +11,7 @@ OpenAPI: enabled — visit `/api/docs` for Swagger UI
 {% endif %}
 {% if include_validation %}
 
-Validation: enabled — request/response models validated via `azure-functions-validation`
+Validation: enabled — webhook payloads validated with `pydantic` models
 {% endif %}
 
 ## Security before deployment
@@ -77,9 +77,13 @@ Generate a strong value with `python -c "import secrets; print(secrets.token_hex
 {% if include_validation %}
 ## Validation
 
-Request and response payloads are validated with `azure-functions-validation`.
-Schemas are defined with `pydantic` models in `app/schemas/webhooks.py`.
-Invalid requests return structured 4xx errors before service logic executes.
+The webhook handler verifies the HMAC signature first, then validates the body with the
+`pydantic` models in `app/schemas/webhooks.py` (400 for invalid JSON, 422 for schema errors).
+Invalid requests return 4xx errors before service logic executes.
+
+`azure-functions-validation` is installed for new routes but is not used by the webhook route,
+because its `@validate_http` decorator would parse the body before the signature check.
+Use it only on routes that do not need signature-before-parse ordering.
 {% endif %}
 
 {% if include_doctor %}
