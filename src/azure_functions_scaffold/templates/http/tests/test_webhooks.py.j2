@@ -10,7 +10,7 @@ from unittest.mock import patch
 import azure.functions as func
 
 from app.functions.webhooks import receive_webhook
-from app.services.webhook_service import webhook_store
+from app.services.webhook_service import WEBHOOK_PLACEHOLDER_VALUE, webhook_store
 
 CONTEXT = SimpleNamespace(
     invocation_id="test",
@@ -267,6 +267,79 @@ class TestWebhookSignatureVerification:
         assert response.status_code == 503
         body = json.loads(response.get_body())
         assert body["error"] == "Webhook signing secret not configured"
+
+    def test_rejects_example_placeholder_secret(self) -> None:
+        webhook_store.clear()
+        signature = _sign(VALID_PAYLOAD, WEBHOOK_PLACEHOLDER_VALUE)
+
+        with patch.dict(os.environ, {"WEBHOOK_SECRET": WEBHOOK_PLACEHOLDER_VALUE}):
+            request = _make_request(
+                "POST",
+                "http://localhost/api/webhooks/inbound",
+                body=VALID_PAYLOAD,
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Signature": signature,
+                },
+            )
+            response = receive_webhook(request, CONTEXT)
+
+        assert response.status_code == 503
+        assert json.loads(response.get_body()) == {
+            "error": "Webhook signing secret not configured"
+        }
+        assert WEBHOOK_PLACEHOLDER_VALUE not in response.get_body().decode()
+        assert webhook_store.list_recent() == []
+
+    def test_returns_503_when_secret_is_blank(self) -> None:
+        webhook_store.clear()
+
+        with patch.dict(os.environ, {"WEBHOOK_SECRET": "   "}):
+            request = _make_request(
+                "POST",
+                "http://localhost/api/webhooks/inbound",
+                body=VALID_PAYLOAD,
+                headers={"Content-Type": "application/json"},
+            )
+            response = receive_webhook(request, CONTEXT)
+
+        assert response.status_code == 503
+
+    def test_rejects_padded_example_placeholder_secret(self) -> None:
+        webhook_store.clear()
+        padded = f"  {WEBHOOK_PLACEHOLDER_VALUE}\n"
+
+        with patch.dict(os.environ, {"WEBHOOK_SECRET": padded}):
+            request = _make_request(
+                "POST",
+                "http://localhost/api/webhooks/inbound",
+                body=VALID_PAYLOAD,
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Signature": _sign(VALID_PAYLOAD, padded),
+                },
+            )
+            response = receive_webhook(request, CONTEXT)
+
+        assert response.status_code == 503
+
+    def test_accepts_secret_with_surrounding_whitespace_signed_exactly(self) -> None:
+        webhook_store.clear()
+        secret = "  real-secret-with-spaces \n"
+
+        with patch.dict(os.environ, {"WEBHOOK_SECRET": secret}):
+            request = _make_request(
+                "POST",
+                "http://localhost/api/webhooks/inbound",
+                body=VALID_PAYLOAD,
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Signature": _sign(VALID_PAYLOAD, secret),
+                },
+            )
+            response = receive_webhook(request, CONTEXT)
+
+        assert response.status_code == 202
 {% if include_validation %}
 
     def test_returns_401_before_422_when_secret_set(self) -> None:
