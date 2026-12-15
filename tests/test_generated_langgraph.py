@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -36,6 +38,20 @@ def test_langgraph_project_installs_and_imports_function_app(tmp_path: Path) -> 
         text=True,
         check=False,
     )
+    routes_result = subprocess.run(
+        [
+            str(project_root / ".venv" / "bin" / "python"),
+            "-c",
+            "import json, function_app; print(json.dumps(sorted("
+            "f'{m.name} /api/{b.route}' for fn in function_app.func_app.get_functions() "
+            "for b in fn.get_bindings() if getattr(b, 'route', None) is not None "
+            "for m in b.methods)))",
+        ],
+        cwd=project_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     typecheck = subprocess.run(
         [str(project_root / ".venv" / "bin" / "python"), "-m", "mypy", "."],
         cwd=project_root,
@@ -46,3 +62,12 @@ def test_langgraph_project_installs_and_imports_function_app(tmp_path: Path) -> 
 
     assert result.returncode == 0, result.stderr
     assert typecheck.returncode == 0, typecheck.stdout + typecheck.stderr
+    assert routes_result.returncode == 0, routes_result.stderr
+    registered = json.loads(routes_result.stdout)
+    readme = (project_root / "README.md").read_text(encoding="utf-8")
+    documented = sorted(
+        f"{method} {path}"
+        for method, path in re.findall(r"`(GET|POST) http://localhost:7071(/api/[^`]+)`", readme)
+    )
+    assert documented
+    assert documented == registered
