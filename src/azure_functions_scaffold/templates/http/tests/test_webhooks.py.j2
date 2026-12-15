@@ -11,7 +11,7 @@ from unittest.mock import patch
 import azure.functions as func
 
 from app.functions.webhooks import receive_webhook
-from app.services.webhook_service import EXAMPLE_WEBHOOK_SECRET, webhook_store
+from app.services.webhook_service import WEBHOOK_PLACEHOLDER_VALUE, webhook_store
 
 CONTEXT = SimpleNamespace(
     invocation_id="test",
@@ -271,9 +271,9 @@ class TestWebhookSignatureVerification:
 
     def test_rejects_example_placeholder_secret(self) -> None:
         webhook_store.clear()
-        signature = _sign(VALID_PAYLOAD, EXAMPLE_WEBHOOK_SECRET)
+        signature = _sign(VALID_PAYLOAD, WEBHOOK_PLACEHOLDER_VALUE)
 
-        with patch.dict(os.environ, {"WEBHOOK_SECRET": EXAMPLE_WEBHOOK_SECRET}):
+        with patch.dict(os.environ, {"WEBHOOK_SECRET": WEBHOOK_PLACEHOLDER_VALUE}):
             request = _make_request(
                 "POST",
                 "http://localhost/api/webhooks/inbound",
@@ -289,7 +289,7 @@ class TestWebhookSignatureVerification:
         assert json.loads(response.get_body()) == {
             "error": "Webhook signing secret not configured"
         }
-        assert EXAMPLE_WEBHOOK_SECRET not in response.get_body().decode()
+        assert WEBHOOK_PLACEHOLDER_VALUE not in response.get_body().decode()
         assert webhook_store.list_recent() == []
 
     def test_returns_503_when_secret_is_blank(self) -> None:
@@ -310,7 +310,7 @@ class TestWebhookSignatureVerification:
         example = Path(__file__).resolve().parent.parent / "local.settings.json.example"
         shipped = json.loads(example.read_text())["Values"]["WEBHOOK_SECRET"]
 
-        assert shipped == EXAMPLE_WEBHOOK_SECRET
+        assert shipped == WEBHOOK_PLACEHOLDER_VALUE
 {% if include_validation %}
 
     def test_returns_401_before_422_when_secret_set(self) -> None:
