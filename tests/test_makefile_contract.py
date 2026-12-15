@@ -73,14 +73,20 @@ def test_bootstrap_installs_hatch_once_and_only_while_it_is_missing(tmp_path: Pa
     assert {"--upgrade", "-U", "--reinstall"}.isdisjoint(words)
 
 
-def test_bootstrap_without_uv_fails_clearly_and_changes_nothing(tmp_path: Path) -> None:
+@pytest.mark.parametrize("hatch_is_directory", [False, True])
+def test_bootstrap_without_uv_fails_clearly_and_changes_nothing(
+    tmp_path: Path, hatch_is_directory: bool
+) -> None:
     venv = tmp_path / "venv"
+    if hatch_is_directory:
+        (venv / "bin" / "hatch").mkdir(parents=True)
+    before = sorted(tmp_path.rglob("*"))
 
     result = make("bootstrap", f"VENV_DIR={venv}", f"UV={tmp_path / 'no-uv'}")
 
     assert result.returncode != 0
     assert "uv is required" in result.stderr
-    assert not venv.exists()
+    assert sorted(tmp_path.rglob("*")) == before
 
 
 def test_bootstrap_with_hatch_installed_needs_no_uv(tmp_path: Path) -> None:

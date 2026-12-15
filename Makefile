@@ -9,10 +9,11 @@ HATCH := $(VENV_DIR)/bin/hatch
 REQUIRE_UV = command -v "$(UV)" >/dev/null || { echo "uv is required to bootstrap or install; install it from https://docs.astral.sh/uv/getting-started/installation/" >&2; exit 1; }
 
 # Idempotent: creates the virtual environment only while it is missing and installs Hatch only while
-# it is missing. uv does not put pip in the environment, and nothing upgrades or reinstalls uv.
+# it is missing or is not an executable regular file. uv does not put pip in the environment, and
+# nothing upgrades or reinstalls uv.
 .PHONY: bootstrap
 bootstrap:
-	@if [ ! -x "$(HATCH)" ]; then \
+	@if [ ! -f "$(HATCH)" ] || [ ! -x "$(HATCH)" ]; then \
 		$(REQUIRE_UV); \
 		{ [ -d "$(VENV_DIR)" ] || "$(UV)" venv --no-python-downloads --python "$(PYTHON)" "$(VENV_DIR)"; } && \
 		echo "Installing Hatch into $(VENV_DIR)..." && \
