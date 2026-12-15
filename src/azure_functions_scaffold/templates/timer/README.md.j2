@@ -24,5 +24,6 @@ mypy .
 {% if include_pytest -%}
 pytest
 {% endif -%}
+cp local.settings.json.example local.settings.json   # UseDevelopmentStorage=true needs Azurite running
 func start
 ```
