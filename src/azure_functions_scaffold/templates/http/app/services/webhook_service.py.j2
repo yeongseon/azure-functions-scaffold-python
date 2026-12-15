@@ -88,8 +88,9 @@ def get_webhook_secret() -> str:
 
     Raises ``RuntimeError`` when the secret is unset, blank, or still the example placeholder.
     """
-    secret = os.environ.get("WEBHOOK_SECRET", "").strip()
-    if not secret or secret == WEBHOOK_PLACEHOLDER_VALUE:
+    secret = os.environ.get("WEBHOOK_SECRET", "")
+    normalized = secret.strip()
+    if not normalized or normalized == WEBHOOK_PLACEHOLDER_VALUE:
         raise RuntimeError("WEBHOOK_SECRET is not configured")
     return secret
 

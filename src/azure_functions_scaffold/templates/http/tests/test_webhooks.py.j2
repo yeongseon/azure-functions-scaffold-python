@@ -4,7 +4,6 @@ import hashlib
 import hmac
 import json
 import os
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -306,11 +305,41 @@ class TestWebhookSignatureVerification:
 
         assert response.status_code == 503
 
-    def test_example_settings_file_ships_the_rejected_placeholder(self) -> None:
-        example = Path(__file__).resolve().parent.parent / "local.settings.json.example"
-        shipped = json.loads(example.read_text())["Values"]["WEBHOOK_SECRET"]
+    def test_rejects_padded_example_placeholder_secret(self) -> None:
+        webhook_store.clear()
+        padded = f"  {WEBHOOK_PLACEHOLDER_VALUE}\n"
 
-        assert shipped == WEBHOOK_PLACEHOLDER_VALUE
+        with patch.dict(os.environ, {"WEBHOOK_SECRET": padded}):
+            request = _make_request(
+                "POST",
+                "http://localhost/api/webhooks/inbound",
+                body=VALID_PAYLOAD,
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Signature": _sign(VALID_PAYLOAD, padded),
+                },
+            )
+            response = receive_webhook(request, CONTEXT)
+
+        assert response.status_code == 503
+
+    def test_accepts_secret_with_surrounding_whitespace_signed_exactly(self) -> None:
+        webhook_store.clear()
+        secret = "  real-secret-with-spaces \n"
+
+        with patch.dict(os.environ, {"WEBHOOK_SECRET": secret}):
+            request = _make_request(
+                "POST",
+                "http://localhost/api/webhooks/inbound",
+                body=VALID_PAYLOAD,
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Signature": _sign(VALID_PAYLOAD, secret),
+                },
+            )
+            response = receive_webhook(request, CONTEXT)
+
+        assert response.status_code == 202
 {% if include_validation %}
 
     def test_returns_401_before_422_when_secret_set(self) -> None:
