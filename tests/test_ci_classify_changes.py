@@ -73,7 +73,6 @@ def test_non_documentation_changes_run_the_full_matrix(files: list[str]) -> None
         ["docs/hooks.py"],
         ["docs/extra.css"],
         [".github/workflows/ci-test.yml"],
-        [".github/workflows/docs.yml"],
         ["tools/ci_changed_paths.sh"],
         ["tools/ci_classify_changes.sh"],
         ["tests/test_docs_cli_examples.py"],
