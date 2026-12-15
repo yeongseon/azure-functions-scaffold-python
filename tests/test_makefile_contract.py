@@ -2,11 +2,12 @@
 
 ``make -n`` prints recipes without running them, so most cases need no network, Hatch or virtual
 environment. The ``doctor`` cases run in an empty directory to prove it creates nothing, and the
-bootstrap case runs ``check-all`` against stub ``pip`` and ``hatch`` programs to count real calls.
+bootstrap case runs ``check-all`` against stub ``uv`` and ``hatch`` programs to count real calls.
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -21,9 +22,11 @@ _HATCH = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["t
 HATCH_SCRIPTS = {name: str(cmd) for name, cmd in _HATCH["envs"]["default"]["scripts"].items()}
 
 
-def make(*args: str, cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
+def make(
+    *args: str, cwd: Path = ROOT, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     command = ["make", "--no-print-directory", "-f", str(MAKEFILE), *args]
-    return subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False)
+    return subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False, env=env)
 
 
 def mypy_runs(commands: str) -> int:
@@ -47,23 +50,61 @@ def test_makefile_never_upgrades_pip() -> None:
 
 
 def test_bootstrap_installs_hatch_once_and_only_while_it_is_missing(tmp_path: Path) -> None:
-    venv, calls = tmp_path / "venv", tmp_path / "pip-calls"
-    pip = venv / "bin" / "pip"  # records its arguments, then "installs" a no-op hatch
-    pip.parent.mkdir(parents=True)
-    pip.write_text(
+    venv, calls = tmp_path / "venv", tmp_path / "uv-calls"
+    uv = tmp_path / "bin" / "uv"  # records its arguments, then "installs" a no-op hatch
+    uv.parent.mkdir()
+    (venv / "bin").mkdir(parents=True)
+    uv.write_text(
         f"#!/bin/sh\necho \"$@\" >> {calls}\nprintf '#!/bin/sh\\n' > {venv}/bin/hatch\n"
         f"chmod +x {venv}/bin/hatch\n",
         encoding="utf-8",
     )
-    pip.chmod(0o755)
+    uv.chmod(0o755)
+    env = {**os.environ, "PATH": f"{uv.parent}{os.pathsep}{os.environ['PATH']}"}
 
     for _ in range(2):
-        assert make("check-all", f"VENV_DIR={venv}").returncode == 0
+        assert make("check-all", f"VENV_DIR={venv}", env=env).returncode == 0
 
     (call,) = calls.read_text(encoding="utf-8").splitlines()  # one call across both runs
-    assert call.split()[0] == "install"
-    assert call.split()[-1] == "hatch"
-    assert "--upgrade" not in call
+    words = call.split()
+    assert words[:2] == ["pip", "install"]
+    assert words[-1] == "hatch"
+    assert f"{venv}/bin/python" in words
+    assert {"--upgrade", "-U", "--reinstall"}.isdisjoint(words)
+
+
+@pytest.mark.parametrize("hatch_is_directory", [False, True])
+def test_bootstrap_without_uv_fails_clearly_and_changes_nothing(
+    tmp_path: Path, hatch_is_directory: bool
+) -> None:
+    venv = tmp_path / "venv"
+    if hatch_is_directory:
+        (venv / "bin" / "hatch").mkdir(parents=True)
+    before = sorted(tmp_path.rglob("*"))
+
+    result = make("bootstrap", f"VENV_DIR={venv}", f"UV={tmp_path / 'no-uv'}")
+
+    assert result.returncode != 0
+    assert "uv is required" in result.stderr
+    assert sorted(tmp_path.rglob("*")) == before
+
+
+def test_bootstrap_with_hatch_installed_needs_no_uv(tmp_path: Path) -> None:
+    venv = tmp_path / "venv"
+    hatch = venv / "bin" / "hatch"
+    hatch.parent.mkdir(parents=True)
+    hatch.write_text("#!/bin/sh\n", encoding="utf-8")
+    hatch.chmod(0o755)
+
+    result = make("bootstrap", f"VENV_DIR={venv}", f"UV={tmp_path / 'no-uv'}")
+
+    assert result.returncode == 0, result.stderr
+
+
+def test_the_selected_interpreter_builds_the_virtual_environment() -> None:
+    out = make("-n", "bootstrap", "PYTHON=sentinel", "VENV_DIR=missing-venv").stdout
+
+    assert re.search(r'\bvenv\b.*--python "?sentinel"?', out)
 
 
 def test_doctor_fails_for_a_missing_tool_and_installs_nothing(tmp_path: Path) -> None:
@@ -103,5 +144,5 @@ def test_doctor_rejects_an_interpreter_older_than_python_311(tmp_path: Path) -> 
 def test_install_ci_installs_into_the_selected_interpreter() -> None:
     out = make("-n", "install-ci", "PYTHON=python3.12").stdout
 
-    assert 'python3.12 -m pip install -e ".[dev,docs]"' in out
+    assert re.search(r'\bpip install\b.*--python "?python3\.12"?.*\[dev,docs\]', out)
     assert "hatch" not in out
