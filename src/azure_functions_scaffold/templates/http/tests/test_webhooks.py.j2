@@ -238,6 +238,7 @@ class TestWebhookSignatureVerification:
 
         assert response.status_code == 401
 
+    def test_accepts_valid_signature_when_secret_set(self) -> None:
         webhook_store.clear()
         secret = "test-secret-key"
         signature = _sign(VALID_PAYLOAD, secret)
