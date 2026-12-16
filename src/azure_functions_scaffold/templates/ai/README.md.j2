@@ -42,3 +42,7 @@ func start
 
 Set `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, and `AZURE_OPENAI_DEPLOYMENT`
 in `local.settings.json` before running the app locally.
+
+Until `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_API_KEY` are set to your own values, `POST /api/chat` returns
+`503` with `{"error": "Azure OpenAI is not configured: <setting names>"}`. The values from
+`local.settings.json.example` count as not set, and the response never contains setting values.
