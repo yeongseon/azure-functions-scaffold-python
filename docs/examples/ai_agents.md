@@ -73,6 +73,9 @@ The service layer uses `AsyncAzureOpenAI` from the `openai` package:
 
 ```python
 async def generate_completion(prompt: str) -> str:
+    missing = _missing_settings()  # names of unset or example-valued settings
+    if missing:
+        raise AIConfigurationError(missing)  # the route returns 503, naming them
     client = AsyncAzureOpenAI(
         azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
         api_key=os.environ["AZURE_OPENAI_API_KEY"],
@@ -185,10 +188,7 @@ class AgentState(TypedDict):
 
 def chat(state: AgentState) -> dict:
     user_msg = state["messages"][-1]["content"]
-    return {
-        "messages": state["messages"]
-        + [{"role": "assistant", "content": f"Echo: {user_msg}"}]
-    }
+    return {"messages": state["messages"] + [{"role": "assistant", "content": f"Echo: {user_msg}"}]}
 
 
 builder = StateGraph(AgentState)
@@ -228,9 +228,7 @@ The generated test invokes the graph directly without running the server:
 
 ```python
 def test_echo_agent_invokes_successfully() -> None:
-    result = graph.invoke(
-        {"messages": [{"role": "human", "content": "Hello!"}]}
-    )
+    result = graph.invoke({"messages": [{"role": "human", "content": "Hello!"}]})
     assert len(result["messages"]) == 2
     assert result["messages"][-1]["role"] == "assistant"
     assert "Echo: Hello!" in result["messages"][-1]["content"]
@@ -268,6 +266,12 @@ pytest
     Azure Functions runtime.
 
 ## Troubleshooting Notes
+
+!!! warning "503 `Azure OpenAI is not configured`"
+    `POST /api/chat` returns `503` with
+    `{"error": "Azure OpenAI is not configured: AZURE_OPENAI_ENDPOINT"}` when a
+    required setting is unset or still the example value from
+    `local.settings.json.example`. The response names the setting only, never its value.
 
 !!! warning "401 Unauthorized from Azure OpenAI"
     Verify `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_API_KEY` in

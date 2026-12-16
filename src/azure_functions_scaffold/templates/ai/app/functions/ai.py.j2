@@ -5,7 +5,7 @@ import logging
 
 import azure.functions as func
 
-from app.services.ai_service import generate_completion
+from app.services.ai_service import AIConfigurationError, generate_completion
 
 ai_blueprint = func.Blueprint()  # type: ignore[no-untyped-call]
 
@@ -48,7 +48,15 @@ async def chat(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json",
         )
 
-    result = await generate_completion(prompt)
+    try:
+        result = await generate_completion(prompt)
+    except AIConfigurationError as exc:
+        logging.error("Azure OpenAI settings missing: %s", ", ".join(exc.missing))
+        return func.HttpResponse(
+            body=json.dumps({"error": str(exc)}),
+            status_code=503,
+            mimetype="application/json",
+        )
     logging.info(
         "Completion succeeded: prompt_chars=%d completion_chars=%d", len(prompt), len(result)
     )
