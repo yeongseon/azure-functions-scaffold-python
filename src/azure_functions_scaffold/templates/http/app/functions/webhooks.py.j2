@@ -16,11 +16,17 @@ from app.schemas.webhooks import WebhookAcceptedResponse, WebhookEvent
 from app.services.webhook_service import get_webhook_secret, verify_signature, webhook_store
 
 webhooks_blueprint = func.Blueprint()  # type: ignore[no-untyped-call]
+{%- if include_validation %}
+
+# Raised for a body that is not a valid event (schema mismatch or non-string field names).
+INVALID_EVENT_ERRORS = (ValidationError, TypeError)
+{%- endif %}
 
 
 # ---------------------------------------------------------------------------
 # POST /api/webhooks/inbound — receive inbound webhook events
 # ---------------------------------------------------------------------------
+
 
 {% if include_openapi -%}
 @openapi(
@@ -99,7 +105,7 @@ def receive_webhook(
 
     try:
         event = WebhookEvent(**raw) if isinstance(raw, dict) else WebhookEvent.model_validate(raw)
-    except (ValidationError, TypeError):
+    except INVALID_EVENT_ERRORS:
         return func.HttpResponse(
             body=json.dumps({"error": "Validation error"}),
             mimetype="application/json",
