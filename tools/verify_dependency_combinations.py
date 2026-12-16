@@ -42,6 +42,7 @@ REPORTED = (
     "azure-functions-logging",
     "azure-functions-openapi",
     "azure-functions-validation",
+    "azure-functions-doctor",
     "azure-functions-durable",
     "azure-functions-langgraph",
     "langgraph",
@@ -73,6 +74,7 @@ class Case:
     template: str
     openapi: bool = False
     validation: bool = False
+    doctor: bool = False
 
 
 CASES = (
@@ -80,6 +82,8 @@ CASES = (
     Case("http+openapi", "http", openapi=True),
     Case("http+validation", "http", validation=True),
     Case("http+openapi+validation", "http", openapi=True, validation=True),
+    # The features `afs api new` enables by default.
+    Case("http+openapi+validation+doctor", "http", openapi=True, validation=True, doctor=True),
     Case("langgraph", "langgraph"),
     Case("ai", "ai"),
     Case("durable", "durable"),
@@ -107,6 +111,7 @@ def _verify(case: Case, resolution: str, workdir: Path) -> dict[str, object]:
         initialize_git=False,
         include_openapi=case.openapi,
         include_validation=case.validation,
+        include_doctor=case.doctor,
     )
     root = workdir / resolution
     root.mkdir()
@@ -147,6 +152,7 @@ def build_record() -> dict[str, object]:
                         "template": case.template,
                         "openapi": case.openapi,
                         "validation": case.validation,
+                        "doctor": case.doctor,
                         "resolution": resolution,
                         **outcome,
                         "status": "passed",

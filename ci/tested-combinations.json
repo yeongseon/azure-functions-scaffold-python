@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "scaffold_version": "0.9.1",
-  "verified_on": "2026-12-09",
+  "verified_on": "2026-12-16",
   "python_minor": "3.11",
   "declared": {
     "azure-functions": ">=1.21.0,<2.0.0",
@@ -23,8 +23,9 @@
       "template": "http",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0"
@@ -43,8 +44,9 @@
       "template": "http",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0"
@@ -63,8 +65,9 @@
       "template": "http",
       "openapi": true,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0",
@@ -91,8 +94,9 @@
       "template": "http",
       "openapi": true,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0",
@@ -119,8 +123,9 @@
       "template": "http",
       "openapi": false,
       "validation": true,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0",
@@ -141,8 +146,9 @@
       "template": "http",
       "openapi": false,
       "validation": true,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0",
@@ -163,8 +169,9 @@
       "template": "http",
       "openapi": true,
       "validation": true,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0",
@@ -192,8 +199,9 @@
       "template": "http",
       "openapi": true,
       "validation": true,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0",
@@ -217,12 +225,75 @@
       "status": "passed"
     },
     {
+      "case": "http+openapi+validation+doctor",
+      "template": "http",
+      "openapi": true,
+      "validation": true,
+      "doctor": true,
+      "resolution": "minimum",
+      "python": "3.11.18",
+      "resolved": {
+        "azure-functions": "1.21.0",
+        "azure-functions-logging": "0.14.0",
+        "azure-functions-openapi": "0.32.1",
+        "azure-functions-validation": "0.14.0",
+        "azure-functions-doctor": "0.22.0",
+        "pydantic": "2.11.0"
+      },
+      "probe": {
+        "functions": [
+          "health",
+          "openapi_docs",
+          "openapi_openapi_json",
+          "openapi_openapi_yaml",
+          "receive_webhook"
+        ],
+        "openapi_paths": [
+          "/api/health",
+          "/api/webhooks/inbound"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "case": "http+openapi+validation+doctor",
+      "template": "http",
+      "openapi": true,
+      "validation": true,
+      "doctor": true,
+      "resolution": "latest",
+      "python": "3.11.18",
+      "resolved": {
+        "azure-functions": "1.26.0",
+        "azure-functions-logging": "0.16.0",
+        "azure-functions-openapi": "0.32.1",
+        "azure-functions-validation": "0.18.0",
+        "azure-functions-doctor": "0.23.1",
+        "pydantic": "2.14.4"
+      },
+      "probe": {
+        "functions": [
+          "health",
+          "openapi_docs",
+          "openapi_openapi_json",
+          "openapi_openapi_yaml",
+          "receive_webhook"
+        ],
+        "openapi_paths": [
+          "/api/health",
+          "/api/webhooks/inbound"
+        ]
+      },
+      "status": "passed"
+    },
+    {
       "case": "langgraph",
       "template": "langgraph",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-langgraph": "0.10.0",
@@ -246,12 +317,13 @@
       "template": "langgraph",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-langgraph": "0.17.0",
-        "langgraph": "1.3.0",
+        "langgraph": "1.3.3",
         "pydantic": "2.14.4"
       },
       "probe": {
@@ -271,8 +343,9 @@
       "template": "ai",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0",
@@ -292,12 +365,13 @@
       "template": "ai",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0",
-        "openai": "3.66.0",
+        "openai": "3.69.1",
         "pydantic": "2.14.4"
       },
       "probe": {
@@ -313,8 +387,9 @@
       "template": "durable",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0",
@@ -335,8 +410,9 @@
       "template": "durable",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0",
@@ -357,8 +433,9 @@
       "template": "timer",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0"
@@ -376,8 +453,9 @@
       "template": "timer",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0"
@@ -395,8 +473,9 @@
       "template": "queue",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0"
@@ -414,8 +493,9 @@
       "template": "queue",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0"
@@ -433,8 +513,9 @@
       "template": "blob",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0"
@@ -452,8 +533,9 @@
       "template": "blob",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0"
@@ -471,8 +553,9 @@
       "template": "servicebus",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0"
@@ -490,8 +573,9 @@
       "template": "servicebus",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0"
@@ -509,8 +593,9 @@
       "template": "eventhub",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0"
@@ -528,8 +613,9 @@
       "template": "eventhub",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0"
@@ -547,8 +633,9 @@
       "template": "cosmosdb",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "minimum",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.21.0",
         "azure-functions-logging": "0.14.0"
@@ -566,8 +653,9 @@
       "template": "cosmosdb",
       "openapi": false,
       "validation": false,
+      "doctor": false,
       "resolution": "latest",
-      "python": "3.11.15",
+      "python": "3.11.18",
       "resolved": {
         "azure-functions": "1.26.0",
         "azure-functions-logging": "0.16.0"
