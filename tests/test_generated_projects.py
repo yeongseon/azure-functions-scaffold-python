@@ -19,6 +19,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
+from doctor_version import DOCTOR_CARRIES_DIAGNOSTIC_FIXES
 import pytest
 from typer.testing import CliRunner
 
@@ -31,8 +32,8 @@ from azure_functions_scaffold.template_registry import (
 )
 
 PYTHON_MINOR = f"{sys.version_info.major}.{sys.version_info.minor}"
-# Template whose generated project skips Doctor's required profile until a released Doctor
-# can classify it (known-gap test below, azure-functions-doctor-python#590).
+# Template whose generated project skips Doctor's required profile while the installed Doctor
+# cannot classify it (before 0.23.2; azure-functions-doctor-python#590).
 DOCTOR_GAP = "langgraph"
 # http template feature combinations; an id is the `-`-joined `--with-*` names.
 FEATURE_COMBOS = (
@@ -128,7 +129,8 @@ def _assert_project_passes(root: Path, *, doctor: bool = True) -> None:
 @pytest.mark.slow
 @pytest.mark.parametrize("template", [template.name for template in list_templates()])
 def test_generated_project_passes_in_isolated_venv(tmp_path: Path, template: str) -> None:
-    _assert_project_passes(_scaffold(tmp_path, template), doctor=template != DOCTOR_GAP)
+    doctor = template != DOCTOR_GAP or DOCTOR_CARRIES_DIAGNOSTIC_FIXES
+    _assert_project_passes(_scaffold(tmp_path, template), doctor=doctor)
 
 
 @pytest.mark.slow
@@ -169,17 +171,16 @@ def test_suite_with_an_executed_test_passes_the_lane(tmp_path: Path) -> None:
 
 
 @pytest.mark.xfail(
+    not DOCTOR_CARRIES_DIAGNOSTIC_FIXES,
     strict=True,
     raises=AssertionError,
     reason=(
-        "azure-functions-doctor-python#590: Doctor cannot classify a LangGraphApp `function_app` "
-        "export (programming_model=unknown), so it evaluates only the failing rule, not the "
-        "required set. The fix is merged on Doctor's main (its PR #643) but was not in a "
-        "released Doctor as of 0.23.1; a Doctor built from main evaluates the required rules on "
-        "this project. Strict: once a released Doctor in this repository's dev dependency range "
-        "supports it this XPASS fails the suite; then delete this test and DOCTOR_GAP, and raise "
-        "the Doctor floor in pyproject.toml if the fix needs it."
+        "azure-functions-doctor-python#590: before Doctor 0.23.2 it cannot classify a LangGraphApp "
+        "`function_app` export (programming_model=unknown), so it evaluates only the failing "
+        "rule, not the required set. Doctor 0.23.2 (its PR #643) evaluates the required rules "
+        "on this project, and from that release this test runs as a plain assertion. Strict: "
+        "an older Doctor that starts passing fails the suite."
     ),
 )
-def test_langgraph_doctor_required_profile_known_gap(tmp_path: Path) -> None:
+def test_langgraph_doctor_required_profile(tmp_path: Path) -> None:
     _assert_doctor_required_profile(_scaffold(tmp_path, DOCTOR_GAP))

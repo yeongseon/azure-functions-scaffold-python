@@ -22,6 +22,7 @@ from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 import azure.functions as func
+from doctor_version import DOCTOR_CARRIES_DIAGNOSTIC_FIXES
 import pytest
 
 from azure_functions_scaffold.scaffolder import scaffold_project
@@ -284,11 +285,13 @@ def test_doctor_and_indexed_routes_agree_on_the_decorator_stack(tmp_path: Path) 
     # documented operation equals an indexed HTTP binding (route and methods).
     assert [rid for rid, item in minimal.items() if item["status"] == "fail"] == []
     assert [rid for rid, item in full.items() if item["status"] == "fail"] == []
-    # Doctor skips the endpoint-metadata rule because azure-functions-validation is not declared.
+    # The project does not declare azure-functions-validation, so Doctor skips the two rules
+    # about its decorators. Before Doctor 0.23.2 the decorator-order rule ran anyway and passed
+    # vacuously (the project has no @validate_http); from 0.23.2 it reports the skip.
     assert {rid: full[rid]["status"] for rid in _CONTRACT_RULES} == {
         "check_endpoint_metadata": "skip",
         "check_scan_before_spec": "pass",
-        "check_decorator_order": "pass",
+        "check_decorator_order": "skip" if DOCTOR_CARRIES_DIAGNOSTIC_FIXES else "pass",
     }
     documented = {(path, method.upper()) for path, ops in spec["paths"].items() for method in ops}
     indexed = {
