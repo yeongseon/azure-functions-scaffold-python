@@ -21,7 +21,11 @@ from azure_functions_scaffold.generator import (
     add_route,
 )
 from azure_functions_scaffold.scaffolder import scaffold_project
-from azure_functions_scaffold.template_registry import build_project_options, list_templates
+from azure_functions_scaffold.template_registry import (
+    SUPPORTED_PYTHON_VERSIONS,
+    build_project_options,
+    list_templates,
+)
 
 PYTHON_MINOR = f"{sys.version_info.major}.{sys.version_info.minor}"
 # openapi x validation changes the rendered HTTP Python; Doctor adds no Python source.
@@ -38,6 +42,7 @@ def _scaffold(
     template: str,
     *,
     preset: str = "standard",
+    python_version: str = PYTHON_MINOR,
     openapi: bool = False,
     validation: bool = False,
 ) -> Path:
@@ -47,7 +52,7 @@ def _scaffold(
         template_name=template,
         options=build_project_options(
             preset_name=preset,
-            python_version=PYTHON_MINOR,
+            python_version=python_version,
             include_github_actions=False,
             initialize_git=False,
             include_openapi=openapi,
@@ -73,11 +78,17 @@ def test_generated_template_passes_ruff_format(tmp_path: Path, template: str) ->
     _assert_ruff_format_clean(_scaffold(tmp_path, template, preset="strict"))
 
 
+@pytest.mark.parametrize("python_version", SUPPORTED_PYTHON_VERSIONS)
 @pytest.mark.parametrize(("openapi", "validation"), HTTP_FEATURES)
 def test_generated_http_features_pass_ruff_format(
-    tmp_path: Path, openapi: bool, validation: bool
+    tmp_path: Path, python_version: str, openapi: bool, validation: bool
 ) -> None:
-    _assert_ruff_format_clean(_scaffold(tmp_path, "http", openapi=openapi, validation=validation))
+    # Ruff formats for the project's target version (3.14 drops the parentheses of a
+    # multi-exception ``except``), so every supported target is checked, not only this one.
+    root = _scaffold(
+        tmp_path, "http", python_version=python_version, openapi=openapi, validation=validation
+    )
+    _assert_ruff_format_clean(root)
 
 
 def test_added_code_passes_ruff_format(tmp_path: Path) -> None:
