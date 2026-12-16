@@ -12,7 +12,10 @@ generates the spec. It records only combinations that actually passed.
 Usage::
 
     python tools/verify_dependency_combinations.py            # verify and rewrite the record
-    python tools/verify_dependency_combinations.py --check    # verify, fail if record is stale
+    python tools/verify_dependency_combinations.py --check    # verify, fail if record drifts
+
+``--check`` ignores the Python patch release and the versions the ``latest`` rows resolved to,
+which change whenever upstream publishes; rerun without ``--check`` to refresh those.
 """
 
 from __future__ import annotations
@@ -234,18 +237,35 @@ def render_docs(record: dict[str, object]) -> str:
     return "\n".join(lines)
 
 
+def comparable(record: dict[str, Any]) -> dict[str, Any]:
+    """Drop what moves without a change to this repository, for ``--check``.
+
+    The Python patch release depends on the machine, and the ``latest`` rows resolve to whatever
+    upstream published last. The declared specifiers, the case coverage, the probe results and
+    the ``minimum`` rows (pinned by the declared floors) stay in the comparison.
+    """
+    result = json.loads(json.dumps(record))
+    result.pop("verified_on", None)
+    for combo in result["combinations"]:
+        combo["python"] = ".".join(combo["python"].split(".")[:2])
+        if combo["resolution"] == "latest":
+            combo.pop("resolved", None)
+    return cast("dict[str, Any]", result)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="fail when the record would change")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="fail when the declared floors, coverage or probe results no longer match the record",
+    )
     args = parser.parse_args()
     record = build_record()
     text = json.dumps(record, indent=2, sort_keys=False) + "\n"
     if args.check:
         current = json.loads(RECORD_PATH.read_text(encoding="utf-8"))
-        current.pop("verified_on", None)
-        fresh = json.loads(text)
-        fresh.pop("verified_on", None)
-        if current != fresh:
+        if comparable(current) != comparable(json.loads(text)):
             print("ci/tested-combinations.json is stale; rerun without --check and review the diff")
             return 1
         return 0
