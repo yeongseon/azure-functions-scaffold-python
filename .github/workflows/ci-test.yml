@@ -390,15 +390,15 @@ jobs:
           cd host-smoke
           python -m venv .venv
           .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install -e .
+          .venv/bin/python -m pip install -e ".[dev]"
 
+      # Follows the generated README and CLI "Next steps": the settings come from the
+      # copied example file, not from environment variables set by the workflow.
       - name: Start host and probe health route
         working-directory: ${{ runner.temp }}/host-smoke
-        env:
-          AzureWebJobsStorage: UseDevelopmentStorage=true
-          FUNCTIONS_WORKER_RUNTIME: python
         run: |
           source .venv/bin/activate
+          cp local.settings.json.example local.settings.json
           azurite --silent --location "${RUNNER_TEMP}/azurite" > "${RUNNER_TEMP}/azurite.log" 2>&1 &
           func start --verbose > "${RUNNER_TEMP}/func-host.log" 2>&1 &
           host_pid=$!
