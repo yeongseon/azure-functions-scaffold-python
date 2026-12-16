@@ -44,7 +44,6 @@ MATRIX = (
 )
 _PACKAGES = {
     "azure-functions-openapi": 1,
-    "azure-functions-validation": 2,
     "azure-functions-doctor": 3,
 }
 
@@ -106,7 +105,6 @@ def test_requirements_match_enabled_features(
     pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
     enabled = {
         "azure-functions-openapi": openapi,
-        "azure-functions-validation": validation,
         "azure-functions-doctor": doctor,
     }
 
@@ -114,6 +112,8 @@ def test_requirements_match_enabled_features(
     for package, expected in enabled.items():
         assert (package in pyproject) is expected, f"{combo}: {package}"
     assert ("pydantic" in pyproject.lower()) is validation
+    # The generated code validates with Pydantic directly, so the package is never declared (#583).
+    assert "azure-functions-validation" not in pyproject
 
 
 @pytest.mark.parametrize(("combo", "openapi", "validation", "doctor"), MATRIX)
@@ -284,9 +284,12 @@ def test_doctor_and_indexed_routes_agree_on_the_decorator_stack(tmp_path: Path) 
     # documented operation equals an indexed HTTP binding (route and methods).
     assert [rid for rid, item in minimal.items() if item["status"] == "fail"] == []
     assert [rid for rid, item in full.items() if item["status"] == "fail"] == []
-    assert {rid: full[rid]["status"] for rid in _CONTRACT_RULES} == dict.fromkeys(
-        _CONTRACT_RULES, "pass"
-    )
+    # Doctor skips the endpoint-metadata rule because azure-functions-validation is not declared.
+    assert {rid: full[rid]["status"] for rid in _CONTRACT_RULES} == {
+        "check_endpoint_metadata": "skip",
+        "check_scan_before_spec": "pass",
+        "check_decorator_order": "pass",
+    }
     documented = {(path, method.upper()) for path, ops in spec["paths"].items() for method in ops}
     indexed = {
         (f"/api/{binding.route}", method.name.upper())
@@ -317,4 +320,4 @@ def test_doctor_flags_spec_built_before_routes_are_registered(tmp_path: Path) ->
     assert "fail" not in flagged.values()
     assert "built before endpoints were scanned" in str(report["check_scan_before_spec"]["value"])
     assert report["check_scan_before_spec"]["file"] == "function_app.py"
-    assert report["check_endpoint_metadata"]["status"] == "pass"
+    assert report["check_endpoint_metadata"]["status"] == "skip"

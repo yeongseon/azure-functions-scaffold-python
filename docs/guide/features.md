@@ -62,7 +62,7 @@ afs advanced new --with-openapi swagger-api
 
 #### --with-validation
 
-Adds Pydantic to the dependencies and sets up base models in `app/schemas/`. If used with an HTTP trigger, it provides a `POST` endpoint with request body validation.
+Adds Pydantic to the dependencies and sets up base models in `app/schemas/`. If used with an HTTP trigger, it provides a `POST` endpoint with request body validation. It does not add `azure-functions-validation`.
 
 ```bash
 afs advanced new --with-validation validator-api

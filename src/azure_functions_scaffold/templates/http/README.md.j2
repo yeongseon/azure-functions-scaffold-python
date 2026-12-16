@@ -81,9 +81,11 @@ The webhook handler verifies the HMAC signature first, then validates the body w
 `pydantic` models in `app/schemas/webhooks.py` (400 for invalid JSON, 422 for schema errors).
 Invalid requests return 4xx errors before service logic executes.
 
-`azure-functions-validation` is installed for new routes but is not used by the webhook route,
-because its `@validate_http` decorator would parse the body before the signature check.
-Use it only on routes that do not need signature-before-parse ordering.
+The project does not declare `azure-functions-validation`: its `@validate_http` decorator would
+parse the body before the signature check, so the webhook route does not use it. To use the
+decorator on your own routes that do not need signature-before-parse ordering, add it yourself:
+`pip install azure-functions-validation` (and list `azure-functions-validation` in
+`pyproject.toml` dependencies).
 {% endif %}
 
 {% if include_doctor %}

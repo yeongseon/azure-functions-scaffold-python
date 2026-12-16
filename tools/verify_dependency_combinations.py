@@ -41,7 +41,6 @@ REPORTED = (
     "azure-functions",
     "azure-functions-logging",
     "azure-functions-openapi",
-    "azure-functions-validation",
     "azure-functions-doctor",
     "azure-functions-durable",
     "azure-functions-langgraph",

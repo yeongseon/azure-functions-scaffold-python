@@ -99,17 +99,21 @@ logger = get_logger("my-api")
 | Flag | Default | Effect |
 | :--- | :--- | :--- |
 | `--with-openapi` / `--no-openapi` | `--no-openapi` | Adds OpenAPI routes (`/api/docs`, `/api/openapi.json`, `/api/openapi.yaml`) for HTTP projects. |
-| `--with-validation` / `--no-validation` | `--no-validation` | Adds `azure-functions-validation` and Pydantic request/response model validation for HTTP projects. |
+| `--with-validation` / `--no-validation` | `--no-validation` | Adds Pydantic and generates request/response models with tests for HTTP projects. It does not add `azure-functions-validation`. |
 | `--with-doctor` / `--no-doctor` | `--no-doctor` | Adds `azure-functions-doctor` dependency and a `make doctor` target. |
 
 !!! note "`--with-validation` is not `@validate_http`"
-    `--with-validation` installs `azure-functions-validation` and Pydantic, but the
-    generated webhook handler does **not** use the `@validate_http` decorator. It
+    `--with-validation` declares Pydantic only. Generated projects do not declare
+    `azure-functions-validation` (before scaffold 0.10.0 they did, but never used it),
+    and the generated webhook handler does **not** use the `@validate_http` decorator. It
     verifies the HMAC signature first, then parses the body with Pydantic directly
     (400 for invalid JSON, 422 for schema errors, 202 on success). Replacing this
     with `@validate_http` would parse client-supplied JSON before signature
     verification, so adopt the decorator only on routes that do not need
-    signature-before-parse ordering. OpenAPI documents the runtime behavior above.
+    signature-before-parse ordering. To use the decorator on your own routes, add the
+    package yourself: `pip install azure-functions-validation` and list
+    `azure-functions-validation` in `pyproject.toml` dependencies. OpenAPI documents
+    the runtime behavior above.
 
 !!! note "Route prefix"
     The documentation routes are registered with `register_openapi_routes`

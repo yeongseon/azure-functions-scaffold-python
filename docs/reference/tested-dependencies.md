@@ -17,16 +17,16 @@ Generated projects you have already edited are independent of future scaffold re
 | `http` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0 |
 | `http+openapi` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-openapi` 0.32.1, `pydantic` 2.14.4 |
 | `http+openapi` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-openapi` 0.32.1, `pydantic` 2.14.4 |
-| `http+validation` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-validation` 0.14.0, `pydantic` 2.0 |
-| `http+validation` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-validation` 0.18.0, `pydantic` 2.14.4 |
-| `http+openapi+validation` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-openapi` 0.32.1, `azure-functions-validation` 0.14.0, `pydantic` 2.11.0 |
-| `http+openapi+validation` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-openapi` 0.32.1, `azure-functions-validation` 0.18.0, `pydantic` 2.14.4 |
-| `http+openapi+validation+doctor` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-openapi` 0.32.1, `azure-functions-validation` 0.14.0, `azure-functions-doctor` 0.22.0, `pydantic` 2.11.0 |
-| `http+openapi+validation+doctor` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-openapi` 0.32.1, `azure-functions-validation` 0.18.0, `azure-functions-doctor` 0.23.1, `pydantic` 2.14.4 |
+| `http+validation` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `pydantic` 2.0 |
+| `http+validation` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `pydantic` 2.14.4 |
+| `http+openapi+validation` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-openapi` 0.32.1, `pydantic` 2.11.0 |
+| `http+openapi+validation` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-openapi` 0.32.1, `pydantic` 2.14.4 |
+| `http+openapi+validation+doctor` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-openapi` 0.32.1, `azure-functions-doctor` 0.22.0, `pydantic` 2.11.0 |
+| `http+openapi+validation+doctor` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-openapi` 0.32.1, `azure-functions-doctor` 0.23.1, `pydantic` 2.14.4 |
 | `langgraph` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-langgraph` 0.10.0, `langgraph` 1.0.0, `pydantic` 2.14.4 |
 | `langgraph` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-langgraph` 0.17.0, `langgraph` 1.3.3, `pydantic` 2.14.4 |
 | `ai` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `openai` 1.0.0, `pydantic` 2.14.4 |
-| `ai` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `openai` 3.69.1, `pydantic` 2.14.4 |
+| `ai` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `openai` 3.71.0, `pydantic` 2.14.4 |
 | `durable` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-durable` 1.2.9 |
 | `durable` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-durable` 1.7.0 |
 | `timer` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0 |

@@ -5,6 +5,12 @@ Pre-tested package combinations for common Azure Functions project types.
 Each stack lists the toolkit packages to install, what they provide together,
 and the scaffold command to generate a matching project.
 
+!!! note "`azure-functions-validation` is not generated"
+    Generated projects do not declare `azure-functions-validation` (the generated
+    webhook route validates with Pydantic directly). Where a stack below lists it,
+    add it yourself with `pip install azure-functions-validation` if you use its
+    `@validate_http` decorator.
+
 ## API Stack
 
 **Best for:** REST APIs, webhooks, and public-facing HTTP services.
