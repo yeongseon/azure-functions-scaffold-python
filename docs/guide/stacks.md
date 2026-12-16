@@ -5,11 +5,14 @@ Pre-tested package combinations for common Azure Functions project types.
 Each stack lists the toolkit packages to install, what they provide together,
 and the scaffold command to generate a matching project.
 
-!!! note "`azure-functions-validation` is not generated"
+!!! note "The `requirements.txt` blocks are recommended sets, not generated files"
     Generated projects do not declare `azure-functions-validation` (the generated
     webhook route validates with Pydantic directly). Where a stack below lists it,
     add it yourself with `pip install azure-functions-validation` if you use its
-    `@validate_http` decorator.
+    `@validate_http` decorator. The generated `afs ai agent` project also declares
+    only `azure-functions`, `azure-functions-langgraph`, `langgraph` and `orjson`; add
+    `azure-functions-openapi` and `azure-functions-logging` yourself if you want them.
+    Check the `requirements.txt` that `afs` writes for the exact list.
 
 ## API Stack
 

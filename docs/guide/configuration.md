@@ -111,9 +111,10 @@ logger = get_logger("my-api")
     with `@validate_http` would parse client-supplied JSON before signature
     verification, so adopt the decorator only on routes that do not need
     signature-before-parse ordering. To use the decorator on your own routes, add the
-    package yourself: `pip install azure-functions-validation` and list
-    `azure-functions-validation` in `pyproject.toml` dependencies. OpenAPI documents
-    the runtime behavior above.
+     package yourself: `pip install azure-functions-validation` and list
+     `azure-functions-validation` in `pyproject.toml` dependencies and in
+     `requirements.txt` (the file used for deployment; Doctor also reads it). OpenAPI documents
+     the runtime behavior above.
 
 !!! note "Route prefix"
     The documentation routes are registered with `register_openapi_routes`
