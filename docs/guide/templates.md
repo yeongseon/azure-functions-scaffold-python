@@ -82,7 +82,7 @@ generated code, choose a different command rather than a different template:
 
 | Command | Files | Runtime dependencies | Dev extras | Notes |
 | :--- | ---: | :--- | :--- | :--- |
-| `afs new <name>` / `afs api new <name>` | 25 | `azure-functions`, `azure-functions-logging`, `orjson`, `azure-functions-openapi`, `azure-functions-validation`, `pydantic`, `azure-functions-doctor` | `pytest`, `ruff`, `mypy` | Production-oriented: OpenAPI docs, validation, Doctor, strict tooling. |
+| `afs new <name>` / `afs api new <name>` | 25 | `azure-functions`, `azure-functions-logging`, `orjson`, `azure-functions-openapi`, `pydantic`, `azure-functions-doctor` | `pytest`, `ruff`, `mypy` | Production-oriented: OpenAPI docs, validation, Doctor, strict tooling. |
 | `afs advanced new <name>` (preset `standard`) | 25 | `azure-functions`, `azure-functions-logging`, `orjson` | `pytest`, `ruff` | Same layered layout and tests, no OpenAPI/validation/Doctor. |
 | `afs advanced new --preset minimal <name>` | 23 | `azure-functions`, `azure-functions-logging`, `orjson` | none | Smallest generated project from this tool: same layered layout, no generated `tests/`, no dev tooling. |
 | `func init` + `func new` | n/a | `azure-functions` | n/a | Official Core Tools; smallest possible start, no layered structure. |

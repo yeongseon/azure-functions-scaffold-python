@@ -33,7 +33,7 @@ class TestApiNew:
         makefile_text = (project_dir / "Makefile").read_text(encoding="utf-8")
         # api intent: strict preset + openapi + validation + doctor
         assert "azure-functions-openapi>=0.32.1" in pyproject_text
-        assert "azure-functions-validation>=0.14.0" in pyproject_text
+        assert "azure-functions-validation" not in pyproject_text
         assert "azure-functions-doctor>=0.22.0" in pyproject_text
         assert "mypy>=1.17.1" in pyproject_text  # strict preset
         assert "@openapi(" in webhooks_text
@@ -115,7 +115,7 @@ class TestNew:
         function_app_text = (project_dir / "function_app.py").read_text(encoding="utf-8")
         # Same defaults as afs api new: strict + openapi + validation + doctor
         assert "azure-functions-openapi>=0.32.1" in pyproject_text
-        assert "azure-functions-validation>=0.14.0" in pyproject_text
+        assert "azure-functions-validation" not in pyproject_text
         assert "azure-functions-doctor>=0.22.0" in pyproject_text
         assert "mypy>=1.17.1" in pyproject_text  # strict preset
         assert (project_dir / "app/functions/health.py").exists()
@@ -452,7 +452,7 @@ class TestAdvanced:
         project_dir = tmp_path / "full-api"
         pyproject_text = (project_dir / "pyproject.toml").read_text(encoding="utf-8")
         assert "azure-functions-openapi>=0.32.1" in pyproject_text
-        assert "azure-functions-validation>=0.14.0" in pyproject_text
+        assert "azure-functions-validation" not in pyproject_text
         assert "azure-functions-doctor>=0.22.0" in pyproject_text
         assert (project_dir / "azure.yaml").exists()
 

@@ -32,9 +32,6 @@ dependencies = [
   "azure-functions-openapi{{ supported_packages['azure-functions-openapi'] }}",
 {% endif -%}
 {% if include_validation -%}
-  "azure-functions-validation{{ supported_packages['azure-functions-validation'] }}",
-{% endif -%}
-{% if include_validation -%}
   "pydantic>={{ '2.11.0' if include_openapi else '2.0.0' }}",
 {% endif -%}
 {% if include_doctor -%}

@@ -15,7 +15,6 @@ SUPPORTED_PACKAGES: dict[str, str] = {
     "azure-functions": ">=1.21.0,<2.0.0",
     "azure-functions-logging": ">=0.14.0",
     "azure-functions-openapi": ">=0.32.1",
-    "azure-functions-validation": ">=0.14.0",
     "azure-functions-doctor": ">=0.22.0",
     "azure-functions-durable": ">=1.2.9",
     "azure-functions-langgraph": ">=0.10.0",
