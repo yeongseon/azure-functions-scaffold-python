@@ -376,6 +376,8 @@ jobs:
         run: |
           npm install --global azure-functions-core-tools@4 --unsafe-perm true
           npm install --global azurite
+          echo "Core Tools: $(func --version)"
+          echo "Azurite: $(azurite --version)"
           python -m pip install --upgrade pip
           python -m pip install -e .
 
@@ -399,6 +401,25 @@ jobs:
           source .venv/bin/activate
           cp local.settings.json.example local.settings.json
           azurite --silent --location "${RUNNER_TEMP}/azurite" > "${RUNNER_TEMP}/azurite.log" 2>&1 &
+          azurite_pid=$!
+          azurite_ready=false
+          for attempt in $(seq 1 30); do
+            if ! kill -0 "${azurite_pid}" 2>/dev/null; then
+              echo "::error::Azurite exited before it was ready"
+              cat "${RUNNER_TEMP}/azurite.log"
+              exit 1
+            fi
+            if bash -c 'for port in 10000 10001 10002; do : < "/dev/tcp/127.0.0.1/${port}" || exit 1; done' 2>/dev/null; then
+              azurite_ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "${azurite_ready}" != true ]; then
+            echo "::error::Azurite did not open its blob, queue and table ports within 30s"
+            cat "${RUNNER_TEMP}/azurite.log"
+            exit 1
+          fi
           func start --verbose > "${RUNNER_TEMP}/func-host.log" 2>&1 &
           host_pid=$!
           trap 'cat "${RUNNER_TEMP}/func-host.log"; kill "${host_pid}" 2>/dev/null || true' EXIT
