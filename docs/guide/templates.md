@@ -251,7 +251,7 @@ Deploys a LangGraph agent as an Azure Functions app using `azure-functions-langg
 afs ai agent my-agent
 ```
 
-*   **Generates**: `app/graphs/echo_agent.py`, `function_app.py`, `tests/test_echo_agent.py`.
+*   **Generates**: `app/graphs/echo_agent.py`, `function_app.py`, `tests/test_echo_agent.py` and `tests/test_auth_profile.py` (standard and strict presets).
 *   **Key points**: Uses `LangGraphApp` to register graphs. Default scaffold includes an echo agent.
 
 ### What's Next?
