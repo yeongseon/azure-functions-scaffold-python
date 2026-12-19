@@ -403,7 +403,12 @@ def _initialize_git_repository(project_root: Path) -> None:
             check=True,
             capture_output=True,
             text=True,
+            timeout=30,
         )
+    except subprocess.TimeoutExpired as exc:
+        raise ScaffoldError(
+            "Git initialization timed out after 30 seconds; check Git and retry."
+        ) from exc
     except FileNotFoundError as exc:
         raise ScaffoldError("Git is not installed or not available on PATH.") from exc
     except subprocess.CalledProcessError as exc:
