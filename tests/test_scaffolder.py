@@ -741,7 +741,9 @@ def test_scaffold_project_can_initialize_git_repository(
         check: bool,
         capture_output: bool,
         text: bool,
+        timeout: int,
     ) -> object:
+        assert timeout == 30
         calls.append((command, cwd))
         return object()
 
@@ -764,6 +766,33 @@ def test_scaffold_project_can_initialize_git_repository(
 
     assert project_path.exists()
     assert calls == [(["/usr/bin/git", "init"], project_path)]
+
+
+def test_scaffold_project_rolls_back_on_git_timeout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fake_run(*args: object, **kwargs: object) -> object:
+        raise subprocess.TimeoutExpired(cmd=["git", "init"], timeout=30)
+
+    monkeypatch.setattr(
+        "azure_functions_scaffold.scaffolder.shutil.which",
+        lambda _: "/usr/bin/git",
+    )
+    monkeypatch.setattr(subprocess, "run", fake_run)
+
+    with pytest.raises(ScaffoldError, match="Git initialization timed out after 30 seconds"):
+        scaffold_project(
+            "sample",
+            tmp_path,
+            options=build_project_options(
+                preset_name="standard",
+                python_version="3.12",
+                include_github_actions=False,
+                initialize_git=True,
+            ),
+        )
+
+    assert not (tmp_path / "sample").exists()
 
 
 def test_initialize_git_repository_rejects_missing_git(
@@ -790,6 +819,7 @@ def test_initialize_git_repository_handles_missing_stderr_on_failure(
         check: bool,
         capture_output: bool,
         text: bool,
+        timeout: int,
     ) -> object:
         raise subprocess.CalledProcessError(returncode=1, cmd=command, stderr=None)
 
