@@ -1,3 +1,7 @@
+---
+description: Generate modular Azure Functions Python v2 projects with the afs CLI, then install dependencies and run a local HTTP starter.
+---
+
 # Azure Functions Scaffold
 
 Generate an Azure Functions Python v2 starter, then run your first HTTP request.

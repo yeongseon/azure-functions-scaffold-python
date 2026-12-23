@@ -31,7 +31,7 @@ These variables are available within all Jinja2 templates.
 | `include_mypy` | Boolean | True if preset includes Mypy. |
 | `include_pytest` | Boolean | True if preset includes Pytest. |
 | `include_openapi` | Boolean | Whether to include Swagger/OpenAPI support. |
-| `include_validation` | Boolean | Whether to include Pydantic-based validation. |
+| `include_validation` | Boolean | Whether to generate Pydantic request models and tests (no `azure-functions-validation` dependency). |
 | `include_doctor` | Boolean | Whether to include `doctor.py` script. |
 | `include_azd` | Boolean | Whether to include Azure Developer CLI (`azd`) support files. |
 

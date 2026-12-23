@@ -112,17 +112,20 @@ The `templates-smoke.yml` workflow runs the same node ids as parallel matrix cel
 
 ### Known gap: LangGraph template and Doctor's required profile
 
-Every generated project runs Doctor's required (`--profile minimal`) rules **except the `langgraph`
-template** (`DOCTOR_GAP` in `tests/test_generated_projects.py`). A green generated-project suite
-therefore does **not** show that Doctor's required diagnostics pass for a generated LangGraph project.
+Every generated project runs Doctor's required (`--profile minimal`) rules, except the `langgraph`
+template when the installed Doctor is older than 0.23.2 (`DOCTOR_GAP` and
+`DOCTOR_CARRIES_DIAGNOSTIC_FIXES` in `tests/test_generated_projects.py` and `tests/doctor_version.py`).
+With such a Doctor, a green generated-project suite does **not** show that Doctor's required
+diagnostics pass for a generated LangGraph project.
 
-The generated project exports `func_app = lg_app.function_app`. Released Doctor 0.23.1 reports
+The generated project exports `func_app = lg_app.function_app`. Doctor 0.23.1 reports
 `programming_model=unknown` for it, fails `check_programming_model_v2`, and evaluates one rule instead
-of the required set (tracked in azure-functions-doctor-python#590). The fix is merged on Doctor's
-`main` but unreleased; a Doctor built from that commit evaluates six rules and reports no failure on a
-generated LangGraph project. The exemption is narrow and strict: the known-gap test fails once a Doctor in the
-supported range classifies the project, which is the signal to delete `DOCTOR_GAP` and the test and enable the
-required profile for the template.
+of the required set (azure-functions-doctor-python#590). Doctor 0.23.2 classifies the project and
+evaluates the required set. The exemption is narrow and strict: below 0.23.2 the test
+`test_langgraph_doctor_required_profile` is a strict xfail, so it fails if an older Doctor starts passing;
+from 0.23.2 the same test is a plain assertion and the template runs the required profile.
+The same version gate expects `check_decorator_order` to be `skip` from 0.23.2 (the generated project does
+not declare `azure-functions-validation`) and `pass` before it.
 
 Local equivalent (one template; `--no-cov` because a single node cannot reach the coverage threshold):
 

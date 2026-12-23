@@ -25,7 +25,6 @@ GENERATED_TESTS = {"tests/test_health.py", "tests/test_webhooks.py"}
 BASE_RUNTIME = {"azure-functions", "azure-functions-logging", "orjson"}
 API_EXTRAS = {
     "azure-functions-openapi",
-    "azure-functions-validation",
     "pydantic",
     "azure-functions-doctor",
 }

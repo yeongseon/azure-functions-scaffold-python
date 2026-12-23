@@ -135,3 +135,9 @@ def test_receive_webhook_accepts_valid_signature(webhook_project: Path) -> None:
 
         assert response.status_code == 202
         assert len(service.webhook_store.list_recent()) == 1
+
+
+def test_example_settings_placeholder_matches_service_constant(webhook_project: Path) -> None:
+    example = json.loads((webhook_project / "local.settings.json.example").read_text())
+    with _imported(webhook_project, "app.services.webhook_service") as service:
+        assert example["Values"]["WEBHOOK_SECRET"] == service.WEBHOOK_PLACEHOLDER_VALUE

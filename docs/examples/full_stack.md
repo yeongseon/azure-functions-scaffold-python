@@ -77,7 +77,7 @@ curl "http://localhost:7071/api/health"
 
 Test the webhook inbound endpoint. It requires `WEBHOOK_SECRET` to be set
 locally and a matching HMAC-SHA256 `X-Signature` header; without a valid
-signature it returns `401` (or `503` when the secret is unset). Set the same
+signature it returns `401` (or `503` when the secret is unset, blank, or the example placeholder). Set the same
 secret in `local.settings.json` (under `Values`) so the running Function can
 read it, then export it in your shell to sign the request:
 
@@ -204,7 +204,7 @@ func azure functionapp publish <APP_NAME>
 ## Troubleshooting Notes
 
 !!! warning "Webhook signature validation"
-    The `POST /api/webhooks/inbound` endpoint verifies an HMAC-SHA256 signature from the `X-Signature` header. Set `WEBHOOK_SECRET` in `local.settings.json` before testing locally; the endpoint returns 503 when the secret is missing.
+    The `POST /api/webhooks/inbound` endpoint verifies an HMAC-SHA256 signature from the `X-Signature` header. Set `WEBHOOK_SECRET` in `local.settings.json` before testing locally; the endpoint returns 503 when the secret is missing or still the example placeholder `replace-with-strong-random-string`. Projects generated earlier keep the old behavior; see the patch in the [HTTP API example](http_api.md).
 
 !!! warning "Doctor command missing"
     Confirm project was created with `--with-doctor` and re-run dependency

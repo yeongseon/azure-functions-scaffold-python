@@ -32,8 +32,8 @@ class TestApiNew:
         webhooks_text = (project_dir / "app/functions/webhooks.py").read_text(encoding="utf-8")
         makefile_text = (project_dir / "Makefile").read_text(encoding="utf-8")
         # api intent: strict preset + openapi + validation + doctor
-        assert "azure-functions-openapi>=0.29.0" in pyproject_text
-        assert "azure-functions-validation>=0.14.0" in pyproject_text
+        assert "azure-functions-openapi>=0.32.1" in pyproject_text
+        assert "azure-functions-validation" not in pyproject_text
         assert "azure-functions-doctor>=0.22.0" in pyproject_text
         assert "mypy>=1.17.1" in pyproject_text  # strict preset
         assert "@openapi(" in webhooks_text
@@ -42,8 +42,7 @@ class TestApiNew:
         assert (project_dir / "app/functions/webhooks.py").exists()
         assert "health_blueprint" in function_app_text
         assert "webhooks_blueprint" in function_app_text
-        assert "get_openapi_json" in function_app_text
-        assert "from azure_functions_openapi.spec import" in function_app_text
+        assert "from azure_functions_openapi import register_openapi_routes" in function_app_text
         assert "azure_functions_openapi.openapi" not in function_app_text
         assert "doctor:" in makefile_text or "make doctor" in makefile_text
         # no azd by default
@@ -115,8 +114,8 @@ class TestNew:
         pyproject_text = (project_dir / "pyproject.toml").read_text(encoding="utf-8")
         function_app_text = (project_dir / "function_app.py").read_text(encoding="utf-8")
         # Same defaults as afs api new: strict + openapi + validation + doctor
-        assert "azure-functions-openapi>=0.29.0" in pyproject_text
-        assert "azure-functions-validation>=0.14.0" in pyproject_text
+        assert "azure-functions-openapi>=0.32.1" in pyproject_text
+        assert "azure-functions-validation" not in pyproject_text
         assert "azure-functions-doctor>=0.22.0" in pyproject_text
         assert "mypy>=1.17.1" in pyproject_text  # strict preset
         assert (project_dir / "app/functions/health.py").exists()
@@ -139,20 +138,6 @@ class TestNew:
             app,
             ["new", "my-api", "--destination", str(tmp_path), "--overwrite", "--yes"],
         )
-        assert result.exit_code == 0
-        assert not (project_dir / "stale.txt").exists()
-        assert (project_dir / "function_app.py").exists()
-
-    def test_overwrite_with_yes_flag(self, tmp_path: Path) -> None:
-        project_dir = tmp_path / "my-api"
-        project_dir.mkdir()
-        (project_dir / "stale.txt").write_text("stale", encoding="utf-8")
-
-        result = runner.invoke(
-            app,
-            ["new", "my-api", "--destination", str(tmp_path), "--overwrite", "--yes"],
-        )
-
         assert result.exit_code == 0
         assert not (project_dir / "stale.txt").exists()
         assert (project_dir / "function_app.py").exists()
@@ -466,8 +451,8 @@ class TestAdvanced:
         assert result.exit_code == 0
         project_dir = tmp_path / "full-api"
         pyproject_text = (project_dir / "pyproject.toml").read_text(encoding="utf-8")
-        assert "azure-functions-openapi>=0.29.0" in pyproject_text
-        assert "azure-functions-validation>=0.14.0" in pyproject_text
+        assert "azure-functions-openapi>=0.32.1" in pyproject_text
+        assert "azure-functions-validation" not in pyproject_text
         assert "azure-functions-doctor>=0.22.0" in pyproject_text
         assert (project_dir / "azure.yaml").exists()
 

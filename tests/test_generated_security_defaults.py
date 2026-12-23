@@ -60,6 +60,12 @@ def test_prompt_is_absent_from_generated_logs(
             return "fake completion"
 
         monkeypatch.setattr(service, "generate_completion", completion, raising=False)
+        monkeypatch.setattr(
+            service,
+            "AIConfigurationError",
+            type("AIConfigurationError", (RuntimeError,), {}),
+            raising=False,
+        )
         monkeypatch.setitem(sys.modules, service.__name__, service)
     try:
         module = importlib.import_module(module_name)

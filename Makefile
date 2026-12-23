@@ -1,16 +1,23 @@
 VENV_DIR := .venv
 # The interpreter you select: it builds the virtual environment and receives `make install-ci`.
 PYTHON ?= python3
-PIP := $(VENV_DIR)/bin/pip
+UV ?= uv
 HATCH := $(VENV_DIR)/bin/hatch
 
-# Idempotent: installs Hatch only while it is missing and never upgrades pip.
+# uv builds the bootstrap environment and installs Hatch into it. It is required only when there is
+# something to create or install, so a checkout that is already bootstrapped needs no uv.
+REQUIRE_UV = command -v "$(UV)" >/dev/null || { echo "uv is required to bootstrap or install; install it from https://docs.astral.sh/uv/getting-started/installation/" >&2; exit 1; }
+
+# Idempotent: creates the virtual environment only while it is missing and installs Hatch only while
+# it is missing or is not an executable regular file. uv does not put pip in the environment, and
+# nothing upgrades or reinstalls uv.
 .PHONY: bootstrap
 bootstrap:
-	@if [ ! -x "$(HATCH)" ]; then \
-		{ [ -d "$(VENV_DIR)" ] || $(PYTHON) -m venv $(VENV_DIR); } && \
+	@if [ ! -f "$(HATCH)" ] || [ ! -x "$(HATCH)" ]; then \
+		$(REQUIRE_UV); \
+		{ [ -d "$(VENV_DIR)" ] || "$(UV)" venv --no-python-downloads --python "$(PYTHON)" "$(VENV_DIR)"; } && \
 		echo "Installing Hatch into $(VENV_DIR)..." && \
-		$(PIP) install --disable-pip-version-check --quiet hatch; \
+		"$(UV)" pip install --quiet --python "$(VENV_DIR)/bin/python" hatch; \
 	fi
 
 .PHONY: ensure-hatch
@@ -28,7 +35,8 @@ install: ensure-hatch
 # Installs into the selected interpreter (PYTHON), never into Hatch's default environment.
 .PHONY: install-ci
 install-ci:
-	@$(PYTHON) -m pip install -e ".[dev,docs]"
+	@$(REQUIRE_UV)
+	@"$(UV)" pip install --system --python "$(PYTHON)" -e ".[dev,docs]"
 
 .PHONY: shell
 shell: ensure-hatch

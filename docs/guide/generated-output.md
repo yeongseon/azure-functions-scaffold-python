@@ -13,8 +13,9 @@ timer, queue, blob, servicebus, eventhub, cosmosdb, durable, ai, and langgraph.
     faithful to what the CLI produces. See [Templates](templates.md) for the command and use case
     behind each template, and the [CLI Reference](../reference/cli.md) for full command options.
 
-    The nine Blueprint template inventories were rechecked with PyPI 0.9.1,
-    Python 3.11, and minimal/standard/strict presets. See
+    The nine Blueprint template inventories were rechecked against `main` (0.10.0 before release),
+    Python 3.12, and minimal/standard/strict presets. The LangGraph tree, `function_app.py` and
+    `host.json` below are copied from a project generated with `afs ai agent`. See
     [Project Structure](project-structure.md#template-and-preset-differences) for
     exact preset differences. Existing examples outside that inventory have not
     been re-certified by that check.
@@ -134,6 +135,7 @@ my-agent/
 ├── host.json                     # Runtime configuration
 ├── local.settings.json.example   # Local environment template
 ├── pyproject.toml                # Dependencies and tooling config
+├── requirements.txt              # Generated runtime dependencies
 ├── Makefile                      # Common dev tasks (install, test, lint)
 ├── .funcignore
 ├── .gitignore
@@ -142,7 +144,8 @@ my-agent/
 │   └── graphs/
 │       ├── __init__.py
 │       └── echo_agent.py         # Example LangGraph agent
-└── tests/
+└── tests/                        # standard/strict only; absent in minimal
+    ├── test_auth_profile.py      # Checks the FUNCTION default and the public demo opt-in
     └── test_echo_agent.py        # Pytest test suite
 ```
 
@@ -151,18 +154,31 @@ my-agent/
 ```python
 from __future__ import annotations
 
+import os
+import warnings
+
 import azure.functions as func
-from azure_functions_langgraph import LangGraphApp  # type: ignore[import-not-found]
+from azure_functions_langgraph import LangGraphApp
 
 from app.graphs.echo_agent import graph
 
-# Create LangGraph app with Azure Functions
-lg_app = LangGraphApp(auth_level=func.AuthLevel.ANONYMOUS)
+public_demo = os.environ.get("LANGGRAPH_PUBLIC_DEMO", "false") == "true"
+if public_demo:
+    warnings.warn(
+        "LANGGRAPH_PUBLIC_DEMO=true: graph routes are public; do not use in production",
+        UserWarning,
+        stacklevel=1,
+    )
+auth_level = func.AuthLevel.ANONYMOUS if public_demo else func.AuthLevel.FUNCTION
+lg_app = LangGraphApp(auth_level=auth_level)
 lg_app.register(graph=graph, name="echo_agent")
 
 # Azure Functions entrypoint
 func_app = lg_app.function_app
 ```
+
+Graph routes use `FUNCTION` auth. Only the exact lowercase value `LANGGRAPH_PUBLIC_DEMO=true`
+makes them anonymous. See [Generated application security](security.md).
 
 ### `host.json`
 
