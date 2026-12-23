@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+{% if include_openapi -%}
+from pathlib import Path
+
+{% endif -%}
 import azure.functions as func
 {%- if include_openapi %}
-from azure_functions_openapi.spec import get_openapi_json, get_openapi_yaml
-from azure_functions_openapi.swagger_ui import render_swagger_ui
+from azure_functions_openapi import register_openapi_routes
 {%- endif %}
 
 from app.core.logging import configure_logging
@@ -22,23 +25,13 @@ app.register_functions(webhooks_blueprint)
 
 
 # Public documentation is a local/demo choice; restrict or remove these routes before production.
-@app.route(route="openapi.json", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
-def openapi_json(req: func.HttpRequest) -> func.HttpResponse:
-    return func.HttpResponse(
-        body=get_openapi_json(title="{{ project_name }}", version="0.1.0"),
-        mimetype="application/json",
-    )
-
-
-@app.route(route="openapi.yaml", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
-def openapi_yaml(req: func.HttpRequest) -> func.HttpResponse:
-    return func.HttpResponse(
-        body=get_openapi_yaml(title="{{ project_name }}", version="0.1.0"),
-        mimetype="text/yaml",
-    )
-
-
-@app.route(route="docs", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
-def swagger_ui(req: func.HttpRequest) -> func.HttpResponse:
-    return render_swagger_ui(openapi_url="/api/openapi.json")
+# The /docs, /openapi.json and /openapi.yaml routes honor host.json's extensions.http.routePrefix.
+register_openapi_routes(
+    app,
+    title="{{ project_name }}",
+    version="0.1.0",
+    route_prefix=None,
+    host_json=Path(__file__).with_name("host.json"),
+    auth_level=func.AuthLevel.ANONYMOUS,
+)
 {%- endif %}

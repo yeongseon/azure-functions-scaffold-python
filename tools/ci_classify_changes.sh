@@ -25,7 +25,7 @@ while IFS= read -r f || [ -n "$f" ]; do
   count=$((count + 1))
   case "$f" in
     mkdocs.yml | pyproject.toml | docs_hooks/* | src/* | .github/workflows/ci-test.yml | \
-    .github/workflows/docs.yml | docs/*.py | docs/*.yml | \
+    docs/*.py | docs/*.yml | \
     docs/*.yaml | docs/*.json | docs/*.toml | docs/*.js | docs/*.css | docs/*.html | docs/*.txt)
       docs_only=false
       docs_changed=true
