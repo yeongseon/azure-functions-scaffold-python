@@ -75,13 +75,18 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
-          cache: pip
-          cache-dependency-path: pyproject.toml
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+          require-checksums: true
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+          cache-suffix: py3.11
 
       - name: Install package with dev extras
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+        run: uv pip install --system --python "$(command -v python)" -e ".[dev]"
 
       - name: Workflow pin-hygiene lint
         run: python tools/lint_workflow_pins.py
@@ -126,8 +131,15 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
-          cache-dependency-path: pyproject.toml
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+          require-checksums: true
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+          cache-suffix: py${{ matrix.python-version }}
 
       - name: Assert the runtime interpreter matches the matrix cell
         # Belt-and-braces: tests below run directly on this interpreter (raw
@@ -145,9 +157,7 @@ jobs:
           PY
 
       - name: Install package with dev extras (on the matrix interpreter)
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+        run: uv pip install --system --python "$(command -v python)" -e ".[dev]"
 
       - name: Run tests on the matrix interpreter
         # Raw pytest on the interpreter provisioned above (NOT through the
@@ -212,10 +222,9 @@ jobs:
               "typer": "0.16.0",
               "azure-functions": "1.21.0",
               "azure-functions-logging": "0.14.0",
-              "azure-functions-openapi": "0.29.0",
-              "azure-functions-validation": "0.14.0",
+              "azure-functions-openapi": "0.32.1",
               "azure-functions-doctor": "0.22.0",
-              "pydantic": "2.0",
+              "pydantic": "2.11.0",
           }
           resolved = {name: version(name) for name in expected}
           print(f"resolved dependencies={resolved}")
@@ -367,6 +376,8 @@ jobs:
         run: |
           npm install --global azure-functions-core-tools@4 --unsafe-perm true
           npm install --global azurite
+          echo "Core Tools: $(func --version)"
+          echo "Azurite: $(azurite --version)"
           python -m pip install --upgrade pip
           python -m pip install -e .
 
@@ -380,16 +391,35 @@ jobs:
           cd host-smoke
           python -m venv .venv
           .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install -e .
+          .venv/bin/python -m pip install -e ".[dev]"
 
+      # Follows the generated README and CLI "Next steps": the settings come from the
+      # copied example file, not from environment variables set by the workflow.
       - name: Start host and probe health route
         working-directory: ${{ runner.temp }}/host-smoke
-        env:
-          AzureWebJobsStorage: UseDevelopmentStorage=true
-          FUNCTIONS_WORKER_RUNTIME: python
         run: |
           source .venv/bin/activate
+          cp local.settings.json.example local.settings.json
           azurite --silent --location "${RUNNER_TEMP}/azurite" > "${RUNNER_TEMP}/azurite.log" 2>&1 &
+          azurite_pid=$!
+          azurite_ready=false
+          for attempt in $(seq 1 30); do
+            if ! kill -0 "${azurite_pid}" 2>/dev/null; then
+              echo "::error::Azurite exited before it was ready"
+              cat "${RUNNER_TEMP}/azurite.log"
+              exit 1
+            fi
+            if bash -c 'for port in 10000 10001 10002; do : < "/dev/tcp/127.0.0.1/${port}" || exit 1; done' 2>/dev/null; then
+              azurite_ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "${azurite_ready}" != true ]; then
+            echo "::error::Azurite did not open its blob, queue and table ports within 30s"
+            cat "${RUNNER_TEMP}/azurite.log"
+            exit 1
+          fi
           func start --verbose > "${RUNNER_TEMP}/func-host.log" 2>&1 &
           host_pid=$!
           trap 'cat "${RUNNER_TEMP}/func-host.log"; kill "${host_pid}" 2>/dev/null || true' EXIT

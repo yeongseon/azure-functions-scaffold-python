@@ -11,10 +11,7 @@ class AgentState(TypedDict):
 
 def chat(state: AgentState) -> dict[str, list[dict[str, str]]]:
     user_msg = state["messages"][-1]["content"]
-    return {
-        "messages": state["messages"]
-        + [{"role": "assistant", "content": f"Echo: {user_msg}"}]
-    }
+    return {"messages": state["messages"] + [{"role": "assistant", "content": f"Echo: {user_msg}"}]}
 
 
 builder = StateGraph(AgentState)

@@ -19,6 +19,14 @@ Local development requires Python 3.11 through 3.14, matching the
 Azure Functions Core Tools, Azurite, or Docker is required for the standard
 repository checks.
 
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first. The
+Makefile uses it to create the local virtual environment and install Hatch, and
+Hatch then uses its uv installer to create the Python 3.11 development
+environment. uv does not download an interpreter here: `make bootstrap` needs a
+Python on `PATH` (set `PYTHON=python3.12` to choose the one that builds `.venv`;
+the Hatch environment stays on Python 3.11). A checkout that already has
+`.venv/bin/hatch` needs no uv for routine targets.
+
 From a clone of this repository, bootstrap the `.venv` and Hatch environment:
 
 ```bash
@@ -35,6 +43,25 @@ make lint
 make typecheck
 make build
 ```
+
+The Makefile needs a POSIX `make` and shell, so these commands work on Linux,
+macOS and WSL 2 (recommended on Windows; clone inside the Linux filesystem). In
+native PowerShell, `make` and `.venv/bin/hatch` are not available. Install uv,
+then create the environment and run the Hatch scripts the `make` targets wrap
+(they are defined in `pyproject.toml`) yourself:
+
+```powershell
+uv venv --no-python-downloads --python 3.11 .venv
+uv pip install --python .venv\Scripts\python.exe hatch
+.venv\Scripts\hatch.exe env create
+.venv\Scripts\hatch.exe run lint
+```
+
+The native PowerShell sequence has not been run end to end; WSL 2 is the
+supported route on Windows.
+
+Generated projects are separate: they keep their own `requirements.txt`, pip
+instructions and Makefile, and this repository's uv setup does not change them.
 
 ## Branch Strategy
 
@@ -70,7 +97,7 @@ Copilot, etc.). No reviewer tool is a prerequisite.
   Local `make check-all` is recommended but not a separate mandatory gate;
   no assumption is made about CI runner hosting.
 - Review correctness, tests, compatibility, safety and maintainability.
-  Oracle, Copilot and agent-review outputs are advisory only.
+  Oracle and agent-review outputs are advisory only.
 - Address blocking findings and have the responsible maintainer decide on
   merge after verifying CI and relevant Azure integration/release evidence.
   Keep independent review of secrets, write permissions and publishing.

@@ -164,7 +164,7 @@ Create a new project with full option control, including template and preset sel
 | `--github-actions` / `--no-github-actions` | `--no-github-actions` | Boolean | Include a GitHub Actions CI workflow. |
 | `--git` / `--no-git` | `--no-git` | Boolean | Initialize a git repository. |
 | `--with-openapi` / `--no-openapi` | `--no-openapi` | Boolean | Include OpenAPI support (HTTP template only). |
-| `--with-validation` / `--no-validation` | `--no-validation` | Boolean | Include request validation (HTTP template only). |
+| `--with-validation` / `--no-validation` | `--no-validation` | Boolean | Generate Pydantic request models and tests for the webhook route (HTTP template only). Does not add `azure-functions-validation`. |
 | `--with-doctor` / `--no-doctor` | `--no-doctor` | Boolean | Include `azure-functions-doctor` health checks. |
 | `--azd` / `--no-azd` | `--no-azd` | Boolean | Include Azure Developer CLI (`azd`) support files. |
 | `--dry-run` | `False` | Boolean | Preview without writing files. |

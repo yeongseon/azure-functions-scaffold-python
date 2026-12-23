@@ -4,8 +4,36 @@ import os
 
 from openai import AsyncAzureOpenAI
 
+# Values shipped in local.settings.json.example. They are public, so they never count as configured.
+_EXAMPLE_VALUES = {
+    "AZURE_OPENAI_ENDPOINT": "https://your-resource.openai.azure.com/",
+    "AZURE_OPENAI_API_KEY": "replace-me",
+}
+
+
+class AIConfigurationError(RuntimeError):
+    """Raised when required Azure OpenAI settings are unset, blank, or still the example values.
+
+    The message names the settings only, never their values.
+    """
+
+    def __init__(self, missing: tuple[str, ...]) -> None:
+        super().__init__("Azure OpenAI is not configured: " + ", ".join(missing))
+        self.missing = missing
+
+
+def _missing_settings() -> tuple[str, ...]:
+    return tuple(
+        name
+        for name, example in _EXAMPLE_VALUES.items()
+        if os.environ.get(name, "").strip() in ("", example)
+    )
+
 
 async def generate_completion(prompt: str) -> str:
+    missing = _missing_settings()
+    if missing:
+        raise AIConfigurationError(missing)
     client = AsyncAzureOpenAI(
         azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
         api_key=os.environ["AZURE_OPENAI_API_KEY"],

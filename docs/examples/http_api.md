@@ -45,7 +45,7 @@ make check-all
 The `http` template generates two endpoints:
 
 - `GET /api/health` — anonymous auth, returns `{"status": "ok"}`.
-- `POST /api/webhooks/inbound` — FUNCTION auth, verifies an HMAC-SHA256 signature from the `X-Signature` header against the `WEBHOOK_SECRET` environment variable. Returns 503 when the secret is not configured, 401 on signature mismatch, and 202 on success.
+- `POST /api/webhooks/inbound` — FUNCTION auth, verifies an HMAC-SHA256 signature from the `X-Signature` header against the `WEBHOOK_SECRET` environment variable. Returns 503 when the secret is not configured (unset, blank, or still the example placeholder), 401 on signature mismatch, and 202 on success.
 
 !!! note "Default route mode"
     The health endpoint uses anonymous auth so it can be polled by infrastructure without credentials. The webhook endpoint uses FUNCTION auth and signature verification to authenticate external callers.
@@ -178,7 +178,21 @@ Example response:
     that flag. OpenAPI routes are generated at creation time.
 
 !!! warning "Webhook secret not set"
-    With `WEBHOOK_SECRET` unset, `POST /api/webhooks/inbound` returns 503. Set it in `local.settings.json` before testing the webhook endpoint locally.
+    With `WEBHOOK_SECRET` unset, blank, or still the example value `replace-with-strong-random-string`, `POST /api/webhooks/inbound` returns 503. Set your own value in `local.settings.json` before testing the webhook endpoint locally.
+
+    Projects generated before this check keep the old behavior (the placeholder is accepted). To fail closed, add this to `app/services/webhook_service.py` and replace `get_webhook_secret`:
+
+    ```python
+    WEBHOOK_PLACEHOLDER_VALUE = "replace-with-strong-random-string"
+
+
+    def get_webhook_secret() -> str:
+        secret = os.environ.get("WEBHOOK_SECRET", "")
+        normalized = secret.strip()
+        if not normalized or normalized == WEBHOOK_PLACEHOLDER_VALUE:
+            raise RuntimeError("WEBHOOK_SECRET is not configured")
+        return secret
+    ```
 
 ## Next Steps
 

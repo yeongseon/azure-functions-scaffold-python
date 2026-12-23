@@ -45,10 +45,25 @@ The generated function exposes a `POST /api/chat` endpoint:
 async def chat(req: func.HttpRequest) -> func.HttpResponse:
     try:
         body = req.get_json()
-        prompt = body.get("prompt", "")
     except ValueError:
         return func.HttpResponse(
             body=json.dumps({"error": "Invalid JSON body."}),
+            status_code=400,
+            mimetype="application/json",
+        )
+
+    if not isinstance(body, dict):
+        return func.HttpResponse(
+            body=json.dumps({"error": "Request body must be a JSON object."}),
+            status_code=400,
+            mimetype="application/json",
+        )
+
+    prompt = body.get("prompt", "")
+
+    if not isinstance(prompt, str):
+        return func.HttpResponse(
+            body=json.dumps({"error": "'prompt' must be a string."}),
             status_code=400,
             mimetype="application/json",
         )
@@ -60,8 +75,18 @@ async def chat(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json",
         )
 
-    result = await generate_completion(prompt)
-    logging.info("Generated completion for prompt: %s", prompt[:50])
+    try:
+        result = await generate_completion(prompt)
+    except AIConfigurationError as exc:
+        logging.error("Azure OpenAI settings missing: %s", ", ".join(exc.missing))
+        return func.HttpResponse(
+            body=json.dumps({"error": str(exc)}),
+            status_code=503,
+            mimetype="application/json",
+        )
+    logging.info(
+        "Completion succeeded: prompt_chars=%d completion_chars=%d", len(prompt), len(result)
+    )
     return func.HttpResponse(
         body=json.dumps({"response": result}),
         status_code=200,
@@ -69,10 +94,15 @@ async def chat(req: func.HttpRequest) -> func.HttpResponse:
     )
 ```
 
-The service layer uses `AsyncAzureOpenAI` from the `openai` package:
+The service layer (`app/services/ai_service.py`) uses `AsyncAzureOpenAI` from the
+`openai` package. It raises `AIConfigurationError` when a required setting is
+unset, blank, or still the example value, which the route above turns into a 503:
 
 ```python
 async def generate_completion(prompt: str) -> str:
+    missing = _missing_settings()
+    if missing:
+        raise AIConfigurationError(missing)
     client = AsyncAzureOpenAI(
         azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
         api_key=os.environ["AZURE_OPENAI_API_KEY"],
@@ -122,7 +152,8 @@ Expected response shape:
 
 ## 5) AI Template Testing Strategy
 
-The generated test validates input handling without calling Azure OpenAI:
+The generated tests (`tests/test_ai.py`) cover input handling and the missing-settings
+response without calling Azure OpenAI:
 
 ```python
 def test_chat_rejects_missing_prompt() -> None:
@@ -139,6 +170,29 @@ def test_chat_rejects_missing_prompt() -> None:
     response = asyncio.run(chat(request))
 
     assert response.status_code == 400
+
+
+def test_chat_returns_503_naming_missing_settings_without_values(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("AZURE_OPENAI_ENDPOINT", raising=False)
+    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "replace-me")
+    request = func.HttpRequest(
+        method="POST",
+        url="http://localhost/api/chat",
+        params={},
+        body=json.dumps({"prompt": "hello"}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+
+    import asyncio
+
+    response = asyncio.run(chat(request))
+
+    assert response.status_code == 503
+    assert json.loads(response.get_body()) == {
+        "error": "Azure OpenAI is not configured: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY"
+    }
 ```
 
 Run tests:
@@ -183,12 +237,9 @@ class AgentState(TypedDict):
     messages: list[dict[str, str]]
 
 
-def chat(state: AgentState) -> dict:
+def chat(state: AgentState) -> dict[str, list[dict[str, str]]]:
     user_msg = state["messages"][-1]["content"]
-    return {
-        "messages": state["messages"]
-        + [{"role": "assistant", "content": f"Echo: {user_msg}"}]
-    }
+    return {"messages": state["messages"] + [{"role": "assistant", "content": f"Echo: {user_msg}"}]}
 
 
 builder = StateGraph(AgentState)
@@ -202,13 +253,25 @@ graph = builder.compile()
 expose the graph as Azure Functions endpoints:
 
 ```python
-from azure_functions_langgraph import LangGraphApp
-from app.graphs.echo_agent import graph
-
-lg_app = LangGraphApp(auth_level=func.AuthLevel.ANONYMOUS)
+public_demo = os.environ.get("LANGGRAPH_PUBLIC_DEMO", "false") == "true"
+if public_demo:
+    warnings.warn(
+        "LANGGRAPH_PUBLIC_DEMO=true: graph routes are public; do not use in production",
+        UserWarning,
+        stacklevel=1,
+    )
+auth_level = func.AuthLevel.ANONYMOUS if public_demo else func.AuthLevel.FUNCTION
+lg_app = LangGraphApp(auth_level=auth_level)
 lg_app.register(graph=graph, name="echo_agent")
+
+# Azure Functions entrypoint
 func_app = lg_app.function_app
 ```
+
+Graph routes use `func.AuthLevel.FUNCTION` unless the app setting
+`LANGGRAPH_PUBLIC_DEMO` is exactly `true`, which makes them anonymous for an
+intentionally public demo. Do not enable it in production. Local `func start`
+does not enforce function keys.
 
 ## 8) Run and Test the Agent
 
@@ -219,18 +282,22 @@ func start
 Invoke the agent endpoint from a second terminal:
 
 ```bash
-curl -X POST "http://localhost:7071/api/echo_agent" \
+curl -X POST "http://localhost:7071/api/graphs/echo_agent/invoke" \
   -H "Content-Type: application/json" \
-  -d '{"messages":[{"role":"human","content":"Hello!"}]}'
+  -d '{"input":{"messages":[{"role":"human","content":"Hello!"}]}}'
+```
+
+Expected response shape:
+
+```json
+{"output": {"messages": [{"role": "human", "content": "Hello!"}, {"role": "assistant", "content": "Echo: Hello!"}]}}
 ```
 
 The generated test invokes the graph directly without running the server:
 
 ```python
 def test_echo_agent_invokes_successfully() -> None:
-    result = graph.invoke(
-        {"messages": [{"role": "human", "content": "Hello!"}]}
-    )
+    result = graph.invoke({"messages": [{"role": "human", "content": "Hello!"}]})
     assert len(result["messages"]) == 2
     assert result["messages"][-1]["role"] == "assistant"
     assert "Echo: Hello!" in result["messages"][-1]["content"]
@@ -268,6 +335,12 @@ pytest
     Azure Functions runtime.
 
 ## Troubleshooting Notes
+
+!!! warning "503 `Azure OpenAI is not configured`"
+    `POST /api/chat` returns `503` with
+    `{"error": "Azure OpenAI is not configured: AZURE_OPENAI_ENDPOINT"}` when a
+    required setting is unset or still the example value from
+    `local.settings.json.example`. The response names the setting only, never its value.
 
 !!! warning "401 Unauthorized from Azure OpenAI"
     Verify `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_API_KEY` in

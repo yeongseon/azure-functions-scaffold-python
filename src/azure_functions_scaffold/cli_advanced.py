@@ -91,7 +91,10 @@ def advanced_new(
         bool,
         typer.Option(
             "--with-validation/--no-validation",
-            help="Include request validation support (HTTP template only).",
+            help=(
+                "Generate Pydantic request models and tests for the webhook route "
+                "(HTTP template only); does not add azure-functions-validation."
+            ),
         ),
     ] = False,
     with_doctor: Annotated[
