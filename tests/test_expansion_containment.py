@@ -184,6 +184,6 @@ def test_normal_expansion_output_matches_main(tmp_path: Path, kind: str) -> None
         if p.is_file() and before.get(p.relative_to(root).as_posix()) != p.read_bytes()
     }
     golden = json.loads(
-        (Path(__file__).parent / "fixtures/expansion-main-f8a45fa.json").read_text()
+        (Path(__file__).parent / "fixtures/expansion-main-f8a45fa.json").read_text(encoding="utf-8")
     )
     assert sha256(json.dumps(changed, sort_keys=True).encode()).hexdigest() == golden[kind]
