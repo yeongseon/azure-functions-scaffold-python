@@ -163,14 +163,16 @@ jobs:
         # Raw pytest on the interpreter provisioned above (NOT through the
         # Python-3.10-pinned hatch env). The repo pytest config enables --cov
         # with fail_under=95 and deselects e2e; tests/e2e is ignored here
-        # because it is a separate real-Azure lane.
+        # because it is a separate real-Azure lane. The tests are independent, so
+        # they are spread over the runner's CPUs; worksteal balances the few slow
+        # generated-project installs.
         env:
           IS_COVERAGE_CELL: ${{ matrix.python-version == '3.11' }}
         run: |
           if [ "$IS_COVERAGE_CELL" = "true" ]; then
-            pytest --ignore=tests/e2e
+            pytest --ignore=tests/e2e -n auto --dist worksteal
           else
-            pytest --ignore=tests/e2e --no-cov
+            pytest --ignore=tests/e2e --no-cov -n auto --dist worksteal
           fi
 
       - name: Verify coverage output

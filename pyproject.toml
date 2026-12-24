@@ -37,6 +37,7 @@ dev = [
     "pre-commit",
     "pytest",
     "pytest-cov",
+    "pytest-xdist",
     "ruff==0.17.7",
     "requests",
     "types-requests",
