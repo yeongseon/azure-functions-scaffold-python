@@ -118,7 +118,9 @@ def test_real_host_indexes_function_authenticated_graph_routes(
                         break
                 except (URLError, TimeoutError):
                     if processes[-1].poll() is not None:
-                        pytest.fail("Host exited: " + (tmp_path / "host.log").read_text())
+                        pytest.fail(
+                            "Host exited: " + (tmp_path / "host.log").read_text(encoding="utf-8")
+                        )
                 time.sleep(0.5)
             bindings = [
                 binding
@@ -127,11 +129,11 @@ def test_real_host_indexes_function_authenticated_graph_routes(
                 if binding["type"] == "httpTrigger"
                 and binding.get("route", "").endswith(("/invoke", "/stream"))
             ]
-            assert len(bindings) == 2, (tmp_path / "host.log").read_text()
+            assert len(bindings) == 2, (tmp_path / "host.log").read_text(encoding="utf-8")
             assert {binding["authLevel"].lower() for binding in bindings} == {
                 "anonymous" if public_demo else "function"
             }
-            output = (tmp_path / "host.log").read_text()
+            output = (tmp_path / "host.log").read_text(encoding="utf-8")
             assert ("LANGGRAPH_PUBLIC_DEMO=true: graph routes are public" in output) == public_demo
         finally:
             for process in reversed(processes):

@@ -1,290 +1,208 @@
 # Azure Functions Scaffold
 
-[![PyPI](https://img.shields.io/pypi/v/azure-functions-scaffold.svg)](https://pypi.org/project/azure-functions-scaffold/)
-[![Downloads](https://static.pepy.tech/badge/azure-functions-scaffold/month)](https://pepy.tech/project/azure-functions-scaffold)
-[![Python Version](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](https://pypi.org/project/azure-functions-scaffold/)
-[![CI](https://github.com/yeongseon/azure-functions-scaffold-python/actions/workflows/ci-test.yml/badge.svg)](https://github.com/yeongseon/azure-functions-scaffold-python/actions/workflows/ci-test.yml)
-[![Publish to PyPI](https://github.com/yeongseon/azure-functions-scaffold-python/actions/workflows/publish-pypi.yml/badge.svg)](https://github.com/yeongseon/azure-functions-scaffold-python/actions/workflows/publish-pypi.yml)
-[![Security Scans](https://github.com/yeongseon/azure-functions-scaffold-python/actions/workflows/security.yml/badge.svg)](https://github.com/yeongseon/azure-functions-scaffold-python/actions/workflows/security.yml)
-[![codecov](https://codecov.io/gh/yeongseon/azure-functions-scaffold-python/branch/main/graph/badge.svg)](https://codecov.io/gh/yeongseon/azure-functions-scaffold-python)
-[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://pre-commit.com/)
-[![Docs](https://img.shields.io/badge/docs-yeongseon.dev-blue)](https://yeongseon.dev/azure-functions-python/scaffold/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
 他の言語: [English](README.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
 > ℹ️ この翻訳はコミュニティによる参考用であり、最新の [English README](README.md) より古い場合があります。正確な最新情報は英語版を参照してください。
 
-プロダクションレベルの Azure Functions Python v2 プロジェクトのためのスキャフォールディング CLI.
-
-Python バージョンサポート: Azure Functions では 3.11-3.14 が GA です。詳しくは [Python バージョンサポート](docs/guide/configuration.md#python-version-support) を参照してください。
-
-## なぜ `func init` ではなく `afs new` を使うのか？
-
-`afs new` は [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local) の代替ではなく、それらを補完するものです。状況に合わせて最適な方を選択してください。
-
-| 項目 | `func init` + `func new` (公式) | `afs new` (本プロジェクト) |
-|---|---|---|
-| メンテナンス | Microsoft | コミュニティ |
-| スコープ | 最小限の Functions スケルトン | 意見を反映した、プロダクション志向のスターター |
-| プロジェクト構成 | 基本的な `function_app.py` + `host.json` | 階層型: `app/functions/`, `app/services/`, `app/schemas/`, テスト, CI |
-| 認証の既定値 | `AuthLevel.ANONYMOUS` | `AuthLevel.ANONYMOUS` (Webhook 用の HMAC 検証コードを含む) |
-| ロギング | `logging` 標準ライブラリ | `azure-functions-logging` 構造化 JSON ロギング設定済み |
-| 可観測性 | なし | オプションの `azure-functions-doctor` ヘルスチェック |
-| OpenAPI | なし | オプションの `azure-functions-openapi` Swagger UI |
-| バリデーション | なし | オプションの `azure-functions-validation` (Pydantic) |
-| テスト構成 | なし | `pytest` 設定 + サンプルテスト |
-| CI | なし | GitHub Actions ワークフロー生成 |
-| テンプレート | トリガーごとの空関数 | トリガー + ビジネスパターンテンプレート (HTTP CRUD, Webhook, ワーク等) |
-| 再入可能性 | 一回限り | `afs api add`, `afs advanced add` 等で既存プロジェクトを拡張可能 |
-| ロックイン | なし | コード生成方式; スキャフォールディング後に `afs` への実行時依存なし |
-
-**`func init` を選ぶべきケース:** 最小限の構成から始めたい場合、Microsoft の公式チュートリアルに従う場合、または Azure Functions のドキュメントと同じレイアウトが必要な場合。
-
-**`afs new` を選ぶべきケース:** 構造化ロギング、適切な認証の既定値、階層化された構成、CI 設定などが最初から含まれたプロジェクトを望み、後から `afs api add` 等で拡張したい場合。
-
-`func init` で始めてから手動で移行することも可能です。`afs new` は利用者を拘束しません。生成されるプロジェクトは標準的な Azure Functions Python コードであり、この CLI への実行時の依存関係はありません。
-
-## なぜこのツールを使うのか
-
-新しい Azure Functions プロジェクトを始めるには、ボイラープレートの設定が必要です: `host.json`、`function_app.py`、ディレクトリ構造、ツール設定、テスト。`azure-functions-scaffold` は一つのコマンドでプロダクションレベルのプロジェクトレイアウトを生成し、最初からビジネスロジックに集中できるようにします。
-
-```mermaid
-flowchart LR
-    Dev(["開発者"])
-    CLI["afs new my-api"]
-    T["テンプレート"]
-    P["生成されたプロジェクト"]
-    VAL["azure-functions-validation"]
-
-    Dev --> CLI
-    CLI --> T
-    T --> P
-    CLI --> VAL
-    VAL --> P
-```
-
-## スコープ
-
-- Azure Functions Python **v2 プログラミングモデル**
-- デコレータベースの `func.FunctionApp()` アプリケーション
-- CLI 駆動のプロジェクト生成と拡張
-- HTTP、Timer、Queue、Blob、Service Bus、Event Hub、Cosmos DB、Durable Functions、AI (Azure OpenAI)、LangGraph トリガー用テンプレート
-
-このツールはプロジェクトスキャフォールドを生成します。ランタイムライブラリは提供**しません**。
-
-## 機能
-
-- 意図中心の生成コマンド: `afs api new`、`afs worker <trigger>`、`afs ai agent`
-- プロジェクト拡張コマンド: `afs api add`、`afs advanced add`
-- オプション統合: `--with-openapi`、`--with-validation`、`--with-doctor`
-- プリセットツーリングレベル: `--preset minimal|standard|strict`
-- パワーユーザー向けの詳細フラグ制御: `afs advanced new`
-- ショートエイリアス: `afs` を `azure-functions-scaffold` の代わりに使用可能
+階層化された Azure Functions Python v2 スターターを生成し、そのコードを自分で所有・編集します。
+素の関数ではなく、設定済みのログ、API 統合、テストが必要なら scaffold を選んでください。
+CLI はコードを生成するだけで、アプリのホスティングや本番環境向けのセキュリティ確保は行いません。
+最小の公式スケルトンが必要な場合は、Microsoft の Core Tools を使用してください。
 
 ## インストール
 
+Python 3.11–3.14 を使用してください。以下は 3.11 の例です。
+
 ```bash
-pip install azure-functions-scaffold
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install azure-functions-scaffold
 ```
+
+Windows PowerShell では `.venv\Scripts\Activate.ps1` で有効化します。
+ソースチェックアウトではなく、公開済みの最新 **PyPI 0.9.1** で確認しました。
+リポジトリの `main` には未リリースの変更が含まれるため、インストールした出力を確認してください。
+Python 3.10 では古いパッケージが解決されるため、サポートされるインタープリターを使用してください。
 
 ## クイックスタート
 
-次の 4 ステップでローカル HTTP 関数を作成して実行します:
-
-1. CLI をインストールします。
-2. 新しいプロジェクトを生成します。
-3. プロジェクトの依存関係をインストールします。
-4. ローカル Functions ランタイムを起動します。
+HTTP API を生成してテストを実行します。Azure アカウントは不要です:
 
 ```bash
-afs api new my-api
+afs api new my-api --python-version 3.11
 cd my-api
-pip install -e .
+python -m pip install -e '.[dev]'
+python -m pytest -q
+```
+
+生成結果の概要: `http`、`strict`、Python `3.11`、`openapi, validation, doctor`。
+未変更の公開版スターターのテスト結果は **10 passed** です。
+生成コマンドは依存関係をインストールせず、ホストも起動しません。
+プロジェクト名は英数字で始め、文字、数字、ハイフン、アンダースコアのみを使用します。
+オプションは `afs api new --help` で確認してください。プリセットと機能フラグは `afs api new` ではなく `afs advanced new --help` にあります。
+[コマンドとオプションのリファレンス](docs/reference/cli.md#command-overview)も参照してください。
+
+実際の HTTP リクエストには [Core Tools v4](https://learn.microsoft.com/azure/azure-functions/functions-run-local) をインストールしてください。
+`my-api/local.settings.json` に以下を保存し、コミットしないでください:
+
+```json
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "python"
+  }
+}
+```
+
+これは **HTTP ヘルスチェック専用**です。ワーカーには使用しないでください。
+生成された例ではかわりに Azurite を選択します。`UseDevelopmentStorage=true` のままにする場合は Azurite を先に起動してください。
+ヘルスチェックに Webhook シークレットや Azure 資格情報は不要です。
+環境を有効にした状態で、`my-api/` からホストを起動します:
+
+```bash
 func start
 ```
 
-ブラウザで `http://localhost:7071/api/health` を開いてください。
+別のターミナルで:
 
-期待されるレスポンス:
+```bash
+curl "http://localhost:7071/api/health"
+```
+
+期待される結果: HTTP **200**、`Content-Type: application/json`:
 
 ```json
 {"status": "ok"}
 ```
 
-プロジェクト名は英数字で始める必要があり、使用できるのは文字、数字、
-ハイフン、アンダースコアのみです。
+ポート競合を避けるため、Python 3.11.15 と Core Tools 4.8.0 でポート 7097 を使って再確認しました。
+Core Tools がない場合、テストとインポートは通っても HTTP 実行は未検証のままです。
+ローカル要求では既定で関数キーが強制されません。
+詳細な手順、API URL、検証範囲は[開始ガイド](docs/guide/getting-started.md)にまとめています。
+
+## なぜ `func init` ではなく `afs new` を使うのか？
+
+- Microsoft が保守する最小のスケルトンが必要な場合や、公式の Azure Functions チュートリアルにそのまま従う場合は **`func init`** を選びます。
+- 階層型コード、構造化ログ、サンプルテスト、あらかじめ選択された OpenAPI・validation・Doctor 統合が必要な場合は **scaffold** を選びます。
+  GitHub Actions は `--github-actions` で選択します。
+
+`afs new` は `afs api new` のショートカットであり、Core Tools の代替ではありません。
+依存関係とツールを減らしたい場合は、[HTTP スターターとプリセット](docs/guide/templates.md#choosing-an-http-starter)を比較してください。
+生成されたプロジェクトは、この CLI にランタイム依存しません。
+
+## なぜこのツールを使うのか
+
+`host.json`、`function_app.py`、アプリケーションのディレクトリ、ツールの設定にかかる時間を減らします。
+デプロイ前に、生成されたコードを確認して調整してください。
+
+## スコープ
+
+Azure Functions Python **v2 プログラミングモデル**のプロジェクト生成と拡張。[Python のサポート対象](docs/guide/configuration.md#python-version-support)。
+
+## このパッケージが行わないこと
+
+インフラのプロビジョニング、ID の構成、本番環境向けの認可、ランタイム統合の実装は行いません。[セキュリティガイド](docs/guide/security.md)を参照してください。
+
+## 機能
+
+統合とツールの選択は [Features & Presets](docs/guide/features.md)、コマンドは [CLI リファレンス](docs/reference/cli.md) を参照してください。
+`afs` は `azure-functions-scaffold` の短い別名です。
 
 ## 生成される構成
 
-生成されるレイアウトは、トリガーバインディング、ビジネスロジック、共有ランタイムの
-関心事、テストを分離し、`function_app.py` にすべてを結合せずにチームが
-エンドポイントを拡張できるようにします。
-
-```text
-my-api/
-|- function_app.py          # Azure Functions v2 entrypoint
-|- host.json                # Runtime configuration
-|- local.settings.json.example
-|- pyproject.toml           # Dependencies and tooling config
-|- app/
-|  |- core/
-|  |  |- config.py          # Application settings
-|  |  `- logging.py         # Structured JSON logging
-|  |- dependencies/
-|  |  `- __init__.py        # Shared dependencies
-|  |- functions/
-|  |  |- health.py          # Health check (Blueprint)
-|  |  `- webhooks.py        # Webhook receiver (Blueprint)
-|  |- schemas/
-|  |  `- webhooks.py        # Webhook request/response models
-|  `- services/
-|     |- health_service.py   # Health check logic
-|     `- webhook_service.py  # Webhook processing logic
-`- tests/
-   |- test_health.py        # Health endpoint tests
-   `- test_webhooks.py      # Webhook endpoint tests
-```
-
-このレイアウトが機能する理由:
-
-- トリガー固有のコードは `app/functions` に置きます。
-- 再利用可能なビジネスルールは `app/services` に置きます。
-- モデル契約は `app/schemas` に置きます。
-- 可観測性とランタイムヘルパーは `app/core` に置きます。
-- 統合チェックは `tests` に置きます。
+HTTP スターターは `app/functions/`, `app/services/`, `app/schemas/`, `app/core/` を分離し、
+`function_app.py`、設定例、依存関係とテストを含みます。[検証済みの全体構成](docs/guide/project-structure.md#tree-view)。
 
 ## テンプレート
 
-| テンプレート | コマンド | 用途 |
-| --- | --- | --- |
-| http | `afs api new my-api` | REST API、Webhook |
-| timer | `afs worker timer my-job` | スケジュールタスク、Cron |
-| queue | `afs worker queue my-worker` | メッセージ処理 (Azurite) |
-| blob | `afs worker blob my-blob` | ファイル処理 (Azurite) |
-| servicebus | `afs worker servicebus my-bus` | エンタープライズメッセージング |
-| eventhub | `afs worker eventhub my-hub` | 高スループットイベントストリーム取り込み |
-| cosmosdb | `afs advanced new --template cosmosdb my-processor` | Cosmos DB 変更フィード処理 |
-| durable | `afs advanced new --template durable my-workflow` | オーケストレーションワークフロー |
-| ai | `afs advanced new --template ai my-ai-api` | Azure OpenAI チャット完了エンドポイント |
-
-注: `afs` は `azure-functions-scaffold` の短縮形です。どちらも利用できます。
-
-テンプレートの既定値:
-
-- `http`: ヘルスチェックエンドポイントとWebhookレシーバー（HMAC署名検証付き）。
-- `timer`: NCRONTAB 式設定を使用するスケジュールトリガー。
-- `queue`: ローカル Azurite 開発向けに準備された Storage Queue トリガー。
-- `blob`: ファイル取り込みパイプライン向け Blob トリガースキャフォールド。
-- `servicebus`: 開発用プレースホルダー付きの Service Bus トリガースキャフォールド。
-- `eventhub`: 高スループットのイベントストリーム用に `EventHubConnection` を使用する Event Hub トリガースキャフォールド。
-- `cosmosdb`: `CosmosDBConnection` とリースコンテナを使用する Cosmos DB 変更フィードプロセッサー。
-- `durable`: HTTP スターター、オーケストレーター、アクティビティ例を含む Durable Functions スキャフォールド (Azurite 必須)。
-- `ai`: `AZURE_OPENAI_ENDPOINT`、`AZURE_OPENAI_API_KEY`、`AZURE_OPENAI_DEPLOYMENT` 設定が必要な Azure OpenAI チャットエンドポイント。
+[Templates ガイド](docs/guide/templates.md)が `http`, `timer`, `queue`, `blob`, `servicebus`, `eventhub`, `cosmosdb`, `durable`,
+`ai`, `langgraph` のコマンドとサービス要件をまとめた正式なカタログです。
+公開版の HTTP と timer のテスト/インポート結果は[開始ガイド](docs/guide/getting-started.md#validate-without-a-local-host)を参照してください。
+これらはストレージリスナーやクラウド実行を保証するものではありません。
+公開版と `main` では認証の既定値が異なる場合があります。[生成アプリのセキュリティ](docs/guide/security.md)。
 
 ## オプション機能
 
-- `--with-openapi` - Swagger UI + OpenAPI 仕様エンドポイント
-- `--with-validation` - Pydantic リクエスト/レスポンス検証
-- `--with-doctor` - ヘルスチェック診断
-- `--azd` - `azure.yaml` のサービス構成を生成します。`infra/` のプロビジョニングファイルはユーザーが用意します。
-- `--with-db` - データベースバインディング (SQLAlchemy) *(計画 — CLIでは未対応)*
-- `--preset minimal|standard|strict` - ツーリングレベル
-
-意図中心コマンドは一般的な機能構成を事前選択します。フラグを直接制御したい場合は `afs advanced new <name>` を使用してください。
-
-組み合わせ例:
-
-```bash
-afs api new my-api --preset strict --with-validation
-afs api new my-api --preset strict --with-validation
-afs worker timer my-job --preset minimal
-afs advanced new my-api --with-openapi --with-validation
-```
+[Features & Presets](docs/guide/features.md) を参照してください。`--azd` は `azure.yaml` サービス設定を生成します。
+`infra/` のプロビジョニングファイルは利用者が用意します。
 
 ## プロジェクトの拡張
 
-既存のスキャフォールド済みプロジェクトに関数を追加します:
+### ルートの追加
 
-```bash
-afs api add get-user --project-root ./my-api
-afs advanced add timer cleanup --project-root ./my-api
-afs advanced add queue sync-jobs --project-root ./my-api
-afs advanced add blob ingest-reports --project-root ./my-api
-afs advanced add servicebus process-events --project-root ./my-api
-```
+軽量なルート生成は [CLI リファレンス](docs/reference/cli.md#api-add-route)を参照してください。
 
-ファイルを書き込む前に追加内容をプレビューします:
+### リソースの追加
 
-```bash
-afs advanced add servicebus process-events --project-root ./my-api --dry-run
-```
+CRUD リソースの生成は [CLI リファレンス](docs/reference/cli.md#api-add-resource)を参照してください。
 
-一般的な拡張フロー:
+### 関数の追加
 
-1. `afs api add <name>` または `afs advanced add <trigger> <name>` でトリガーを追加します。
-2. `app/services` 配下にビジネスロジックを実装します。
-3. 必要に応じて `app/schemas` の契約を更新します。
-4. `tests` のテストを追加または更新します。
+Blueprint とテストの追加は[プロジェクトの拡張](docs/guide/expanding.md)を参照してください。
+
+### 非 HTTP トリガーの追加
+
+[拡張の手順とドライラン](docs/guide/expanding.md)を参照してください。
+CLI を更新しても既存のプロジェクトは更新されません。アプリを上書きせず、
+新しいディレクトリに最新の出力を生成して差分を確認してください。[アップグレードと再生成](docs/guide/security.md)。
 
 ## デプロイ
 
-```bash
-func azure functionapp publish <APP_NAME>
-```
-
-公開前の確認:
-
-- 本番接続に必要なアプリ設定を構成します。
-- `host.json` と関数の認証レベルを確認します。
-- プロジェクトのチェック（`pytest`、lint、format）を実行します。
-- `func start` でローカル起動を確認します。
+ローカル検証後に [Azure へのデプロイ](docs/deployment.md)に従ってください。
+`local.settings.json` をコミットしたり、開発用のシークレットをデプロイ設定にコピーしたりしないでください。
+Azure デプロイとクラウド認証はここでは検証していません。
 
 ## ドキュメント
 
-- 全文書: [yeongseon.dev/azure-functions-python/scaffold](https://yeongseon.dev/azure-functions-python/scaffold/)
-- Python バージョンサポート: [`docs/guide/configuration.md#python-version-support`](docs/guide/configuration.md#python-version-support)
-- はじめに: [`docs/guide/getting-started.md`](docs/guide/getting-started.md)
-- CLI リファレンス: [`docs/reference/cli.md`](docs/reference/cli.md)
-- プロジェクト構成: [`docs/guide/project-structure.md`](docs/guide/project-structure.md)
-- テンプレート: [`docs/guide/templates.md`](docs/guide/templates.md)
-- トラブルシューティング: [`docs/guide/troubleshooting.md`](docs/guide/troubleshooting.md)
+- [ドキュメント全体](https://yeongseon.dev/azure-functions-python/scaffold/)
+- [開始ガイド](docs/guide/getting-started.md)
+- [CLI リファレンス](docs/reference/cli.md)
+- [プロジェクト構成](docs/guide/project-structure.md)
+- [テンプレート](docs/guide/templates.md)
+- [トラブルシューティング](docs/guide/troubleshooting.md)
 
 ## 開発
 
-正規のエントリポイントとして Makefile コマンドを使用します:
-
-```bash
-make install
-make check-all
-make docs
-make build
-```
+ソースチェックアウトのセットアップとリポジトリのチェックは [Contributing](CONTRIBUTING.md#local-development-quickstart) を参照してください。
+これらは、公開済み CLI のインストールや生成アプリのテストとは別のものです。
+`make install`、`make doctor`（読み取り専用）、`make check-all`、`make docs`、`make build` を使用します。
+独自のインタープリターを使うジョブでは、`make install-ci PYTHON=python3.12` が Hatch 環境を作成する代わりに、
+そのインタープリターに `dev` と `docs` の extras をインストールします。
 
 ## エコシステム
 
-このパッケージは **Azure Functions Python DX Toolkit** の一部です。
-
-**設計原則:** `azure-functions-scaffold` はプロジェクト生成とテンプレート展開を担当します。ランタイムライブラリは提供せず — ランタイムの動作は [`azure-functions-openapi`](https://github.com/yeongseon/azure-functions-openapi-python)（API ドキュメントとスペック生成）、[`azure-functions-validation`](https://github.com/yeongseon/azure-functions-validation-python)（リクエスト/レスポンスのバリデーション）、[`azure-functions-langgraph`](https://github.com/yeongseon/azure-functions-langgraph-python)（LangGraph ランタイムの公開）に属します。
+Azure Functions Python DX Toolkit の一部です。Scaffold が担当するのは生成であり、ランタイムの動作ではありません。
+Cookbook は実行可能な dogfood の例を提供します。
 
 | パッケージ | 役割 |
-|---------|------|
-| [azure-functions-openapi-python](https://github.com/yeongseon/azure-functions-openapi-python) | OpenAPI スペック生成と Swagger UI |
-| [azure-functions-validation-python](https://github.com/yeongseon/azure-functions-validation-python) | リクエスト/レスポンスのバリデーションとシリアライズ |
-| [azure-functions-db-python](https://github.com/yeongseon/azure-functions-db-python) | SQLAlchemy ベースの DB 統合ヘルパー（ポーリングベースの擬似トリガー、入力/出力/クライアント注入） |
+|-----------|------|
+| [azure-functions-openapi-python](https://github.com/yeongseon/azure-functions-openapi-python) | OpenAPI 仕様の生成と Swagger UI |
+| [azure-functions-validation-python](https://github.com/yeongseon/azure-functions-validation-python) | リクエスト/レスポンスの検証とシリアライズ |
+| [azure-functions-db-python](https://github.com/yeongseon/azure-functions-db-python) | SQLAlchemy ベースの DB ヘルパー: ポーリング方式の疑似トリガーと入力/出力/クライアントの注入 |
 | [azure-functions-langgraph-python](https://github.com/yeongseon/azure-functions-langgraph-python) | Azure Functions 向け LangGraph デプロイアダプター |
-| **azure-functions-scaffold-python** | プロジェクトスキャフォールディング CLI |
-| [azure-functions-logging-python](https://github.com/yeongseon/azure-functions-logging-python) | 構造化ロギングと可観測性 |
-| [azure-functions-doctor-python](https://github.com/yeongseon/azure-functions-doctor-python) | デプロイ前診断 CLI |
-| [azure-functions-cookbook-python](https://github.com/yeongseon/azure-functions-cookbook-python) | ドッグフード例 — ツールキット全体を活用する実行可能なレシピ |
+| **azure-functions-scaffold-python** | プロジェクトスキャフォールド CLI |
+| [azure-functions-logging-python](https://github.com/yeongseon/azure-functions-logging-python) | 構造化ログとオブザーバビリティ |
+| [azure-functions-doctor-python](https://github.com/yeongseon/azure-functions-doctor-python) | デプロイ前の診断 CLI |
+| [azure-functions-cookbook-python](https://github.com/yeongseon/azure-functions-cookbook-python) | ツールキットを使った実行可能なレシピ |
+
+## AI コーディングアシスタント向け
+
+簡潔な CLI コンテキストは [llms.txt](llms.txt)、コマンド、オプション、ワークフローの完全なリファレンスは [llms-full.txt](llms-full.txt) を参照してください。
+バージョン固有のオプションは、インストール済み CLI のヘルプで確認してください。
+
+## コントリビュート
+
+セットアップとコントリビューションの手順は [Contributing](CONTRIBUTING.md) を参照してください。
+初めての方も歓迎します。[good first issue](https://github.com/yeongseon/azure-functions-scaffold-python/labels/good%20first%20issue) と
+[help wanted](https://github.com/yeongseon/azure-functions-scaffold-python/labels/help%20wanted) を見るか、
+それらの一覧が空でも、ドキュメントの小さな改善を提案してください。
 
 ## 免責事項
 
-このプロジェクトは独立したコミュニティプロジェクトであり、Microsoft とは提携しておらず、
-Microsoft による承認または保守の対象ではありません。
-
-Azure および Azure Functions は Microsoft Corporation の商標です。
+この独立したコミュニティプロジェクトは、Microsoft と提携しておらず、Microsoft による承認や保守を受けていません。
+Azure と Azure Functions は Microsoft の商標です。
 
 ## ライセンス
 
-MIT
+[MIT](LICENSE)

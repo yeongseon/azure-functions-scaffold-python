@@ -29,7 +29,7 @@ def test_nested_symlink_does_not_modify_external_data(tmp_path: Path) -> None:
     (target / "app").symlink_to(outside, target_is_directory=True)
     with pytest.raises(ScaffoldError):
         scaffold_project("project", root, overwrite=True, yes=True)
-    assert sentinel.read_text() == "original"
+    assert sentinel.read_text(encoding="utf-8") == "original"
     assert list(outside.iterdir()) == [sentinel]
 
 
@@ -40,7 +40,7 @@ def test_nonempty_tree_requires_explicit_overwrite(tmp_path: Path) -> None:
     sentinel.write_text("original")
     with pytest.raises(ScaffoldError):
         scaffold_project("project", tmp_path)
-    assert sentinel.read_text() == "original"
+    assert sentinel.read_text(encoding="utf-8") == "original"
 
 
 def test_failed_publish_restores_tree_and_external_symlinks(
@@ -67,7 +67,7 @@ def test_failed_publish_restores_tree_and_external_symlinks(
     monkeypatch.setattr(Path, "replace", fail_publish)
     with pytest.raises(OSError, match="injected"):
         scaffold_project("project", root, overwrite=True, yes=True)
-    assert (target / "user.txt").read_text() == "original"
+    assert (target / "user.txt").read_text(encoding="utf-8") == "original"
     assert (target / "linked").is_symlink()
-    assert sentinel.read_text() == "external"
+    assert sentinel.read_text(encoding="utf-8") == "external"
     assert list(outside.iterdir()) == [sentinel]

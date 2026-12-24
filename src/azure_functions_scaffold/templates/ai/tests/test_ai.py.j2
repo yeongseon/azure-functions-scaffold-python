@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 
 import azure.functions as func
+import pytest
 
 from app.functions.ai import chat
 
@@ -21,3 +22,26 @@ def test_chat_rejects_missing_prompt() -> None:
     response = asyncio.run(chat(request))
 
     assert response.status_code == 400
+
+
+def test_chat_returns_503_naming_missing_settings_without_values(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("AZURE_OPENAI_ENDPOINT", raising=False)
+    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "replace-me")
+    request = func.HttpRequest(
+        method="POST",
+        url="http://localhost/api/chat",
+        params={},
+        body=json.dumps({"prompt": "hello"}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+
+    import asyncio
+
+    response = asyncio.run(chat(request))
+
+    assert response.status_code == 503
+    assert json.loads(response.get_body()) == {
+        "error": "Azure OpenAI is not configured: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY"
+    }

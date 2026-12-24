@@ -32,6 +32,11 @@ from azure_functions_scaffold.generator import add_function
 from azure_functions_scaffold.scaffolder import scaffold_project
 from azure_functions_scaffold.template_registry import build_project_options
 
+
+class _FakeConfigurationError(RuntimeError):
+    """Stands in for the faked service module's settings error."""
+
+
 _INVALID_BODIES: list[Any] = [None, [], 42, {"prompt": 42}, {"prompt": True}, {"prompt": ["x"]}]
 
 
@@ -82,6 +87,7 @@ def test_ai_project_chat_rejects_malformed_request(tmp_path: Path, body: Any) ->
 
     service = ModuleType("app.services.ai_service")
     service.generate_completion = fake_completion  # type: ignore[attr-defined]
+    service.AIConfigurationError = _FakeConfigurationError  # type: ignore[attr-defined]
     sys.modules[service.__name__] = service
     try:
         with _imported(project_root, "app.functions.ai") as module:
@@ -108,6 +114,7 @@ def test_ai_project_chat_accepts_valid_string_prompt(tmp_path: Path) -> None:
 
     service = ModuleType("app.services.ai_service")
     service.generate_completion = fake_completion  # type: ignore[attr-defined]
+    service.AIConfigurationError = _FakeConfigurationError  # type: ignore[attr-defined]
     sys.modules[service.__name__] = service
     try:
         with _imported(project_root, "app.functions.ai") as module:

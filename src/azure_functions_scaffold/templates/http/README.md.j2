@@ -11,7 +11,7 @@ OpenAPI: enabled — visit `/api/docs` for Swagger UI
 {% endif %}
 {% if include_validation %}
 
-Validation: enabled — request/response models validated via `azure-functions-validation`
+Validation: enabled — webhook payloads validated with `pydantic` models
 {% endif %}
 
 ## Security before deployment
@@ -70,14 +70,22 @@ per-user quotas, provider budgets and cost alerts before adding a billable backe
 
 `WEBHOOK_SECRET` is required for `POST /api/webhooks/inbound`.
 Set it in `local.settings.json` for local development by copying the placeholder from `local.settings.json.example` and replacing it with a strong random string.
-Until `WEBHOOK_SECRET` is configured, the webhook endpoint returns `503 Service Unavailable`.
+Until `WEBHOOK_SECRET` is configured with your own value, the webhook endpoint returns `503 Service Unavailable`.
+The placeholder from `local.settings.json.example` is rejected the same way, so a copied example value cannot sign requests.
+Generate a strong value with `python -c "import secrets; print(secrets.token_hex(32))"`.
 
 {% if include_validation %}
 ## Validation
 
-Request and response payloads are validated with `azure-functions-validation`.
-Schemas are defined with `pydantic` models in `app/schemas/webhooks.py`.
-Invalid requests return structured 4xx errors before service logic executes.
+The webhook handler verifies the HMAC signature first, then validates the body with the
+`pydantic` models in `app/schemas/webhooks.py` (400 for invalid JSON, 422 for schema errors).
+Invalid requests return 4xx errors before service logic executes.
+
+The project does not declare `azure-functions-validation`: its `@validate_http` decorator would
+parse the body before the signature check, so the webhook route does not use it. To use the
+decorator on your own routes that do not need signature-before-parse ordering, add it yourself:
+`pip install azure-functions-validation` (and list `azure-functions-validation` in
+`pyproject.toml` dependencies).
 {% endif %}
 
 {% if include_doctor %}
@@ -116,13 +124,14 @@ mypy .
 {% if include_pytest -%}
 pytest
 {% endif -%}
+cp local.settings.json.example local.settings.json   # UseDevelopmentStorage=true needs Azurite running
 func start
 ```
 {% if include_openapi %}
 
 ## API Documentation
 
-Once the function app is running, open the following URLs:
+Once the function app is running, open the following URLs (with the default `api` route prefix; they follow `extensions.http.routePrefix` in `host.json`):
 
 - Swagger UI: `http://localhost:7071/api/docs`
 - OpenAPI JSON: `http://localhost:7071/api/openapi.json`

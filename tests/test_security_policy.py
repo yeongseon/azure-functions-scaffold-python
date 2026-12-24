@@ -50,7 +50,7 @@ def test_all_runtime_advisories_block_without_leaking_descriptions(
     check = classify_audit(raw, 1, policy_raw=POLICY, today=TODAY)
     assert check.status == Status.FAIL
     assert write_report([check], tmp_path) == 1
-    assert "CANARY_SECRET" not in (tmp_path / "summary.json").read_text()
+    assert "CANARY_SECRET" not in (tmp_path / "summary.json").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("days", [0, 91])

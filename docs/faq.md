@@ -76,8 +76,9 @@ Practical options:
 Examples:
 
 - OpenAPI requires route handlers in `function_app.py` and OpenAPI decorators.
-- Validation requires `azure-functions-validation`, request/response models, and
-  validated endpoint signatures.
+- Validation requires Pydantic request/response models and validation code in the
+  endpoint. Generated projects do not declare `azure-functions-validation`; add it
+  yourself if you use its `@validate_http` decorator.
 - Doctor requires dependency plus command invocation (for example `make doctor`).
 
 See [Configuration](guide/configuration.md) for flag behavior.

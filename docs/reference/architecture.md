@@ -16,14 +16,47 @@ A CLI tool built with Typer and Jinja2. It provides offline-capable, determinist
 
 ## Runtime Flow
 
+Generation and application execution are separate phases. The verified source
+chain on `main` is below; it explains ownership, not a promise that unreleased
+template output is already available on PyPI.
+
+```mermaid
+flowchart TD
+    A["CLI arguments"] --> B["cli_common.run_intent or advanced new"]
+    B --> C["build_project_options: preset and flags"]
+    C --> D["ProjectOptions configuration"]
+    D --> E["scaffold_project: validate and select template"]
+    E --> F["TemplateContext and bundled files"]
+    F --> G["Jinja rendering into staging directory"]
+    G --> H["Derive requirements.txt and publish files"]
+    H --> I["Generated project"]
+    I --> J["User installs dependencies and local settings"]
+    J --> K["Functions runtime loads function_app.py"]
+```
+
+| Source | Verified responsibility |
+|---|---|
+| `cli.py`, `cli_api.py`, `cli_worker.py`, `cli_advanced.py` | Command registration and argument surfaces; API intent and advanced controls differ |
+| `cli_common.run_intent()` | Reads `INTENT_SPECS`, selects the preset/features and calls `run_scaffold()` |
+| `template_registry.build_project_options()` | Validates Python/tooling and constructs immutable `ProjectOptions` |
+| `scaffolder._resolve_scaffold_inputs()` | Builds context, resolves destination, calls `get_template()` and validates allowed features |
+| `scaffolder.scaffold_project()` | Iterates files, skips unselected assets, renders `.j2` or copies static files, stages and publishes output |
+| `generator/pyproject.py` | `_compute_requirements_txt()` derives deployment dependencies from rendered project metadata |
+| Generated `function_app.py` | Registers generated Blueprints when loaded by the host; does not call the scaffolder |
+
+There is no persisted scaffold configuration file that the Functions runtime
+consults. CLI configuration controls generation; `host.json` and local/Azure app
+settings control the resulting host. Generated runtime imports depend on the
+selected template and flags, not on the CLI being installed in production.
+
 ### `new` Command
 
-1. **CLI Parsing**: `cli.py` receives user input and options via Typer.
+1. **CLI Parsing**: `cli.py` registers command groups; intent handlers or `cli_advanced.py` receive options via Typer.
 2. **Options Resolution**: `template_registry.py` builds a `ProjectOptions` instance from CLI inputs and preset defaults.
 3. **Template Discovery**: `template_registry.py` identifies the requested template path.
 4. **Context Preparation**: `scaffolder.py` builds the `TemplateContext` from `ProjectOptions`.
 5. **Generation**: `scaffolder.py` drives Jinja2 rendering via its own render loop and writes to the filesystem.
-6. **Post-Processing**: `scaffolder.py` initializes git or runs optional checks if requested.
+6. **Post-Processing**: `scaffolder.py` derives `requirements.txt`, publishes the staged tree, and initializes git only if requested. It does not install dependencies, run project tests or launch Core Tools.
 
 ### `add` Command
 
@@ -38,7 +71,7 @@ A CLI tool built with Typer and Jinja2. It provides offline-capable, determinist
 | :--- | :--- |
 | `cli.py` | Entry point, CLI command definitions, Typer logic. |
 | `scaffolder.py` | Project scaffolding: template resolution, Jinja2 rendering, file I/O, git init. |
-| `generator.py` | Function module generation for `afs add`: renders function files, updates `function_app.py` registration. |
+| `generator/` | Expansion operations: render function/route/resource files and update registrations and dependencies. |
 | `template_registry.py` | Mapping template names to source directories. |
 | `models.py` | Data structures, type definitions, and validation logic. |
 | `errors.py` | Custom exception types for the scaffolding lifecycle. |
@@ -53,7 +86,7 @@ A CLI tool built with Typer and Jinja2. It provides offline-capable, determinist
 | Command | Description |
 | :--- | :--- |
 | `afs new` | Scaffold a new Azure Functions Python v2 project |
-| `afs add` | Add a function module to an existing scaffolded project |
+| `afs api add` / `afs advanced add` | Add a function module to an existing scaffolded project; top-level `afs add` is deprecated |
 | `afs templates` | List available scaffold templates |
 | `afs presets` | List available project presets |
 
@@ -94,25 +127,21 @@ The following functions and types are importable and documented in the [API Refe
 ## Design Constraints
 
 - **Python v2 Programming Model Only**: Does not support the legacy v1 model.
-- **Zero Runtime Dependencies for Generated Projects**: Generated code uses standard libraries or specified Azure packages only.
+- **No scaffolder runtime dependency**: Generated projects have their own Azure/toolkit dependencies, but do not require this CLI to execute.
 - **Explicit over Implicit**: No hidden configuration files; all generation logic is visible in templates.
 
 ## Dependency Graph
 
 ```mermaid
 graph TD;
-    cli.py --> scaffolder.py;
-    cli.py --> generator.py;
-    cli.py --> template_registry.py;
-    cli.py --> models.py;
-    cli.py --> errors.py;
-    scaffolder.py --> template_registry.py;
-    scaffolder.py --> models.py;
-    scaffolder.py --> errors.py;
-    generator.py --> template_registry.py;
-    generator.py --> errors.py;
-    template_registry.py --> models.py;
-    template_registry.py --> errors.py;
+    CLI["CLI groups"] --> COMMON["cli_common.py"];
+    COMMON --> SC["scaffolder.py"];
+    COMMON --> GEN["generator package"];
+    COMMON --> TR["template_registry.py"];
+    SC --> TR;
+    SC --> MODEL["models.py"];
+    TR --> MODEL;
+    GEN --> MODEL;
 ```
 
 ## Runtime Sequence
@@ -122,13 +151,13 @@ graph TD;
 ```mermaid
 sequenceDiagram
     participant Dev as Developer
-    participant CLI as cli.py
+    participant CLI as CLI groups and cli_common.py
     participant SC as scaffolder.py
     participant TR as template_registry.py
     participant FS as File System
 
     Dev->>CLI: afs new my-api
-    CLI->>TR: build_project_options(preset, python_version, ...)
+    CLI->>TR: resolve intent and build_project_options(...)
     TR-->>CLI: ProjectOptions
     CLI->>SC: scaffold_project(name, template, options)
     SC->>TR: get_template(template_name)
@@ -144,8 +173,8 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant Dev as Developer
-    participant CLI as cli.py
-    participant GEN as generator.py
+    participant CLI as CLI groups and cli_common.py
+    participant GEN as generator package
     participant FS as File System
 
     Dev->>CLI: afs advanced add http get-user --project-root ./my-api

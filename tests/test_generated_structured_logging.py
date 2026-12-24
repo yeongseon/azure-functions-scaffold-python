@@ -27,7 +27,7 @@ _LOGGING_TEMPLATES = (
 
 
 @pytest.mark.parametrize("template_name", _LOGGING_TEMPLATES)
-def test_generated_logging_links_to_correlation_docs(tmp_path: Path, template_name: str) -> None:
+def test_generated_logging_configures_json_on_the_host(tmp_path: Path, template_name: str) -> None:
     # Given
     options = build_project_options(
         preset_name="standard",
@@ -38,7 +38,7 @@ def test_generated_logging_links_to_correlation_docs(tmp_path: Path, template_na
 
     # When
     project_root = scaffold_project(
-        f"{template_name}-correlation-docs",
+        f"{template_name}-logging",
         tmp_path,
         template_name=template_name,
         options=options,
@@ -47,6 +47,8 @@ def test_generated_logging_links_to_correlation_docs(tmp_path: Path, template_na
     # Then
     generated_logging = (project_root / "app" / "core" / "logging.py").read_text(encoding="utf-8")
     assert _CORRELATION_DOCS_URL in generated_logging
+    # The Functions host ignores ``format="json"``; only a host formatter produces JSON logs.
+    assert "setup_logging(functions_formatter=JsonFormatter()" in generated_logging
 
 
 def test_http_handler_emits_json_with_invocation_id(tmp_path: Path) -> None:

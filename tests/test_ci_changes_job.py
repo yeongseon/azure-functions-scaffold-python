@@ -51,7 +51,7 @@ def run_changes(repository: Path, event: dict[str, str]) -> dict[str, str]:
         },
     )
     assert completed.returncode == 0, completed.stderr
-    return dict(line.split("=", 1) for line in output.read_text().splitlines())
+    return dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines())
 
 
 def initialized_repository(tmp_path: Path) -> Path:

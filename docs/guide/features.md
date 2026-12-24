@@ -32,11 +32,11 @@ in `function_app.py` — no flag required.
 
 ```python
 # app/core/logging.py (generated)
-from azure_functions_logging import get_logger, setup_logging
+from azure_functions_logging import JsonFormatter, get_logger, setup_logging
 
 
 def configure_logging() -> None:
-    setup_logging(format="json")
+    setup_logging(functions_formatter=JsonFormatter(), use_record_factory=True)
 
 
 logger = get_logger("my-api")
@@ -62,7 +62,7 @@ afs advanced new --with-openapi swagger-api
 
 #### --with-validation
 
-Adds Pydantic to the dependencies and sets up base models in `app/schemas/`. If used with an HTTP trigger, it provides a `POST` endpoint with request body validation.
+Adds Pydantic to the dependencies and sets up base models in `app/schemas/`. If used with an HTTP trigger, it provides a `POST` endpoint with request body validation. It does not add `azure-functions-validation`.
 
 ```bash
 afs advanced new --with-validation validator-api

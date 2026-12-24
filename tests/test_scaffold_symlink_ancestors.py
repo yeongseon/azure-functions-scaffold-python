@@ -64,4 +64,4 @@ def test_project_directory_symlink_cannot_redirect_publication(tmp_path: Path) -
     (tmp_path / "project").symlink_to(outside, target_is_directory=True)
     with pytest.raises(ScaffoldError):
         scaffold_project("project", tmp_path, overwrite=True, yes=True)
-    assert sentinel.read_text() == "original"
+    assert sentinel.read_text(encoding="utf-8") == "original"

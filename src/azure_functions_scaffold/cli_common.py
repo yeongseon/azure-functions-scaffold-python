@@ -243,6 +243,8 @@ def _print_success_message(
     typer.echo("    .venv\\Scripts\\activate      # Windows")
     dev_extra = "[dev]" if options.tooling else ""
     typer.echo(f"    pip install -e .{dev_extra}")
+    typer.echo("    cp local.settings.json.example local.settings.json")
+    typer.echo("    # UseDevelopmentStorage=true needs Azurite running")
     typer.echo("    func start")
     if options.include_openapi:
         typer.echo("")

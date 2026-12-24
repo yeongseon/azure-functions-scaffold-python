@@ -43,6 +43,7 @@ mypy .
 {% if include_pytest -%}
 pytest
 {% endif -%}
+cp local.settings.json.example local.settings.json   # UseDevelopmentStorage=true needs Azurite running
 func start
 ```
 
@@ -50,6 +51,8 @@ func start
 
 Once the function app is running, the following endpoints are available:
 
-- Invoke agent: `POST http://localhost:7071/api/echo_agent/invoke`
-- Stream agent: `POST http://localhost:7071/api/echo_agent/stream`
-- Health check: `GET http://localhost:7071/api/echo_agent/health`
+- Invoke agent: `POST http://localhost:7071/api/graphs/echo_agent/invoke`
+- Stream agent: `POST http://localhost:7071/api/graphs/echo_agent/stream`
+- Thread state: `GET http://localhost:7071/api/graphs/echo_agent/threads/{thread_id}/state`
+- Health check: `GET http://localhost:7071/api/health`
+- Health details: `GET http://localhost:7071/api/health/details`

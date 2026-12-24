@@ -46,8 +46,12 @@ def test_unknown_action_commit_cannot_pass(tmp_path: Path) -> None:
 
 def test_scanner_receives_enabled_and_disabled_feature_branches(tmp_path: Path) -> None:
     projects = render_inventory(tmp_path)
-    schemas = [p.read_text() for p in tmp_path.glob("http-*/app/schemas/webhooks.py")]
-    handlers = [p.read_text() for p in tmp_path.glob("http-*/app/functions/webhooks.py")]
+    schemas = [
+        p.read_text(encoding="utf-8") for p in tmp_path.glob("http-*/app/schemas/webhooks.py")
+    ]
+    handlers = [
+        p.read_text(encoding="utf-8") for p in tmp_path.glob("http-*/app/functions/webhooks.py")
+    ]
     assert any("dataclass" in source for source in schemas)
     assert any("BaseModel" in source for source in schemas)
     assert any("WebhookEvent.model_validate" not in source for source in handlers)
