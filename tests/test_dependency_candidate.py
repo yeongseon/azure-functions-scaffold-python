@@ -39,7 +39,7 @@ def test_unpublished_candidate_audits_only_exact_third_party_inventory(
     def audit(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
         assert "--path" not in command
         assert "--no-deps" in command and "--disable-pip" in command
-        requirements = Path(command[command.index("--requirement") + 1]).read_text()
+        requirements = Path(command[command.index("--requirement") + 1]).read_text(encoding="utf-8")
         assert requirements == "idna==3.11\n"
         return subprocess.CompletedProcess(command, code, '{"dependencies":[' + response + "]}")
 

@@ -19,15 +19,17 @@ def test_semgrep_evidence_is_always_collected_without_overriding_action_gate(
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    assert '"status": "INCOMPLETE"' in (tmp_path / "semgrep/summary.json").read_text()
-    workflow = Path(".github/workflows/security.yml").read_text()
+    assert '"status": "INCOMPLETE"' in (tmp_path / "semgrep/summary.json").read_text(
+        encoding="utf-8"
+    )
+    workflow = Path(".github/workflows/security.yml").read_text(encoding="utf-8")
     assert "if: always()\n        env:\n          OUTCOME:" in workflow
     assert "make security-semgrep" in workflow
     assert "continue-on-error" not in workflow
 
 
 def test_release_audit_uses_make_and_verified_candidate_version() -> None:
-    workflow = Path(".github/workflows/publish-pypi.yml").read_text()
+    workflow = Path(".github/workflows/publish-pypi.yml").read_text(encoding="utf-8")
     assert "make security-audit" in workflow
     assert 'CANDIDATE_VERSION="$candidate_version"' in workflow
     assert ".dist-info/METADATA" in workflow
