@@ -32,11 +32,11 @@ in `function_app.py` — no flag required.
 
 ```python
 # app/core/logging.py (generated)
-from azure_functions_logging import get_logger, setup_logging
+from azure_functions_logging import JsonFormatter, get_logger, setup_logging
 
 
 def configure_logging() -> None:
-    setup_logging(format="json")
+    setup_logging(functions_formatter=JsonFormatter(), use_record_factory=True)
 
 
 logger = get_logger("my-api")
