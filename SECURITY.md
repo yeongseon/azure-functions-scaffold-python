@@ -74,7 +74,7 @@ Semgrep action remains the blocking gate and its failure is never overridden.
 `FAIL` means a policy violation/finding; `TOOL_ERROR` means execution or evidence
 cannot be trusted; `INCOMPLETE` means scope/outputs are missing or skipped. All
 three block release/static gates; empty Python scans never pass. Recovery after a
-transient tool failure is `gh workflow run publish-pypi.yml --ref vX.Y.Z` on the
+transient tool failure is `gh workflow run publish.yml --ref vX.Y.Z` on the
 same unchanged tag. Code corrections require a new release, never a moved tag.
 
 Local/CI entry points: `make security` includes repository Bandit and rendered scans;
