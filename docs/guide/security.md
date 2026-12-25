@@ -2,7 +2,7 @@
 
 ## Published version boundary
 
-The first-run guide is verified against **PyPI 0.9.1**. On that version the
+The first-run guide is verified against **PyPI 0.10.0**. On that version the
 HTTP health and optional documentation routes are anonymous; webhook execution
 declares FUNCTION and checks HMAC. The standalone AI chat and Durable starter
 routes in that published output also declare FUNCTION. Main includes unreleased

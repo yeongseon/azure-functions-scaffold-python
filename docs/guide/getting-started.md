@@ -10,10 +10,10 @@ Install the published CLI, choose the HTTP starter, generate it, and make your
 first local request. No Azure account or paid service is needed for this path.
 
 !!! note "Verified package and runtime"
-    This flow was run with PyPI **azure-functions-scaffold 0.9.1**, Python 3.11,
-    and Core Tools 4.8.0. Repository `main` contains unreleased template changes;
+    This flow was run with PyPI **azure-functions-scaffold 0.10.0**, Python 3.11,
+    and Core Tools 4.17.0 (linux-arm64, with an unofficial worker-module overlay). Repository `main` contains unreleased template changes;
     installing from PyPI does not include them. Use a supported Python interpreter:
-    Python 3.10 resolves an older release instead of 0.9.1.
+    Python 3.10 resolves an older release instead of 0.10.0.
 
 ### Prerequisites
 
@@ -130,7 +130,7 @@ The fresh verification run used `func start --port 7097` and requested
 default is port 7071. Stop the host with Ctrl+C when finished.
 
 !!! warning "Local success is not deployment security"
-    Core Tools does not enforce function keys by default. Published 0.9.1 exposes
+    Core Tools does not enforce function keys by default. Published 0.10.0 exposes
     health and optional docs anonymously; webhook execution declares FUNCTION
     and also checks an HMAC signature. Neither strict tooling nor a successful
     health response makes the application production-secure.
@@ -138,11 +138,11 @@ default is port 7071. Stop the host with Ctrl+C when finished.
 ### Validate without a local host
 
 The commands above install the generated project's development dependencies and
-run its own tests. A fresh PyPI 0.9.1 generation on Python 3.11.15 reported:
+run its own tests. A fresh PyPI 0.10.0 generation on Python 3.11.18 reported:
 
 ```text
-HTTP starter: 10 passed in 0.20s
-Timer starter: 1 passed in 0.07s
+HTTP starter: 15 passed in 0.40s
+Timer starter: 1 passed in 0.12s
 ```
 
 Both generated `function_app.py` modules also imported successfully after
@@ -154,16 +154,12 @@ listeners or Azure execution. No Azure resources were created.
 
 ### API documentation URLs
 
-Published 0.9.1 generates `/api/docs`, `/api/openapi.json` and
-`/api/openapi.yaml` as explicit routes in `function_app.py`. All returned HTTP
-200 in the fresh verification run on port 7097, as did health. The generated
-Swagger page hard-codes `/api/openapi.json`: keep the default `api` prefix for
-this published walkthrough. Endpoint availability does not certify the full
-Swagger interaction or every operation in the schema.
-
-Repository `main` instead uses `register_openapi_routes` and derives the Swagger
-spec URL from `host.json`'s route prefix. That generated behavior is unreleased,
-not part of the PyPI 0.9.1 verification above.
+Published 0.10.0 registers `/api/docs`, `/api/openapi.json` and
+`/api/openapi.yaml` with `register_openapi_routes` in `function_app.py`, and the
+Swagger page derives the spec URL from the `host.json` route prefix. In the fresh
+verification run `/api/docs` and `/api/openapi.json` returned HTTP 200, as did
+health. Endpoint availability does not certify the full Swagger interaction or
+every operation in the schema.
 
 ### What's Next?
 

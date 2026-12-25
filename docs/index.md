@@ -27,7 +27,8 @@ The [Getting Started](guide/getting-started.md) path covers every step:
 local settings → `func start` → first HTTP response.**
 
 !!! note "Published-package walkthrough"
-    Verified against PyPI 0.9.1 with Python 3.11 and Core Tools 4.8.0. Repository
+    Verified against PyPI 0.10.0 with Python 3.11 and Core Tools 4.17.0 (linux-arm64,
+    with an unofficial worker-module overlay). Repository
     `main` includes unreleased template changes; generated output depends on the
     installed version. No Azure resource or paid API was used for this check.
 

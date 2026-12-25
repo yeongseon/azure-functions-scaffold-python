@@ -23,12 +23,12 @@ The default template for building RESTful APIs.
 
 ### Template and preset comparison
 
-The following inventory was checked using **published 0.9.1**, target Python
+The following inventory was checked using **published 0.10.0**, target Python
 3.11, with all three presets for each listed template. Common runtime
 dependencies for these nine Blueprint templates are `azure-functions`,
 `azure-functions-logging` and `orjson`. A preset does not provision resources.
 
-| Template / use case | Generated components | Extra runtime dependencies | Azure resources when deployed | Local requirements | HTTP auth in published 0.9.1 |
+| Template / use case | Generated components | Extra runtime dependencies | Azure resources when deployed | Local requirements | HTTP auth in published 0.10.0 |
 |---|---|---|---|---|---|
 | HTTP API / webhook | Health, webhook, schemas, services | API intent: OpenAPI, validation, Pydantic, Doctor; advanced baseline: none | Function App + host storage | Core Tools; health needs no service credentials | Health/docs anonymous; webhook FUNCTION + HMAC |
 | Timer / scheduled work | Timer Blueprint + maintenance service | None | Function App + host storage | Core Tools + local storage/emulator for schedule monitoring | No HTTP route |
@@ -58,8 +58,8 @@ for per-preset file counts. `--github-actions` is separate from the preset;
 `--azd` generates service configuration, not provisioned resources or credentials.
 
 !!! warning "Published output versus unreleased/main"
-    The authorization entries above describe 0.9.1, not a promise that every
-    current template is secure. Main contains unreleased security changes, so
+    The authorization entries above describe 0.10.0, not a promise that every
+    current template is secure. Main can contain unreleased changes, so
     review the actual generated bindings. The worked auth-customization tutorial
     remains contributor-reserved in
     [#522](https://github.com/yeongseon/azure-functions-scaffold-python/issues/522).

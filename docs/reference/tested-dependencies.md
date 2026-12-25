@@ -4,7 +4,7 @@
 
 Generated projects declare dependency floors (and, for `azure-functions`, an upper bound), not exact pins. Companion libraries release breaking changes before 1.0, so this page lists the combinations that were **actually installed and run**, not a compatibility guarantee for every version in between.
 
-Verified with scaffold `0.9.1` on 2026-12-16, in fresh Python 3.11 virtual environments. Each combination was generated from the template, installed, imported (`FunctionApp` registered its functions) and, for OpenAPI variants, produced a non-empty OpenAPI spec. Only the combinations below are verified; the full matrix of optional features and Python versions is not.
+Verified with scaffold `0.10.0` on 2026-12-25, in fresh Python 3.11 virtual environments. Each combination was generated from the template, installed, imported (`FunctionApp` registered its functions) and, for OpenAPI variants, produced a non-empty OpenAPI spec. Only the combinations below are verified; the full matrix of optional features and Python versions is not.
 
 - **minimum**: `uv pip install --resolution lowest-direct`, so every directly declared dependency resolves to its floor; transitive packages resolve to the newest compatible release.
 - **latest**: the newest releases allowed by the declared specifiers.
@@ -14,33 +14,33 @@ Generated projects you have already edited are independent of future scaffold re
 | Starter | Resolution | Python | Resolved direct dependencies |
 | --- | --- | --- | --- |
 | `http` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0 |
-| `http` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0 |
+| `http` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3 |
 | `http+openapi` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-openapi` 0.32.1, `pydantic` 2.14.4 |
-| `http+openapi` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-openapi` 0.32.1, `pydantic` 2.14.4 |
+| `http+openapi` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3, `azure-functions-openapi` 0.33.0, `pydantic` 2.14.4 |
 | `http+validation` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `pydantic` 2.0 |
-| `http+validation` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `pydantic` 2.14.4 |
+| `http+validation` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3, `pydantic` 2.14.4 |
 | `http+openapi+validation` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-openapi` 0.32.1, `pydantic` 2.11.0 |
-| `http+openapi+validation` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-openapi` 0.32.1, `pydantic` 2.14.4 |
+| `http+openapi+validation` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3, `azure-functions-openapi` 0.33.0, `pydantic` 2.14.4 |
 | `http+openapi+validation+doctor` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-openapi` 0.32.1, `azure-functions-doctor` 0.22.0, `pydantic` 2.11.0 |
-| `http+openapi+validation+doctor` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-openapi` 0.32.1, `azure-functions-doctor` 0.23.1, `pydantic` 2.14.4 |
+| `http+openapi+validation+doctor` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3, `azure-functions-openapi` 0.33.0, `azure-functions-doctor` 0.23.4, `pydantic` 2.14.4 |
 | `langgraph` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-langgraph` 0.10.0, `langgraph` 1.0.0, `pydantic` 2.14.4 |
-| `langgraph` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-langgraph` 0.17.0, `langgraph` 1.3.3, `pydantic` 2.14.4 |
+| `langgraph` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-langgraph` 0.18.0, `langgraph` 1.3.6, `pydantic` 2.14.4 |
 | `ai` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `openai` 1.0.0, `pydantic` 2.14.4 |
-| `ai` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `openai` 3.71.0, `pydantic` 2.14.4 |
+| `ai` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3, `openai` 3.76.1, `pydantic` 2.14.4 |
 | `durable` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0, `azure-functions-durable` 1.2.9 |
-| `durable` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0, `azure-functions-durable` 1.7.0 |
+| `durable` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3, `azure-functions-durable` 1.7.0 |
 | `timer` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0 |
-| `timer` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0 |
+| `timer` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3 |
 | `queue` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0 |
-| `queue` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0 |
+| `queue` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3 |
 | `blob` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0 |
-| `blob` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0 |
+| `blob` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3 |
 | `servicebus` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0 |
-| `servicebus` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0 |
+| `servicebus` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3 |
 | `eventhub` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0 |
-| `eventhub` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0 |
+| `eventhub` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3 |
 | `cosmosdb` | minimum | 3.11.18 | `azure-functions` 1.21.0, `azure-functions-logging` 0.14.0 |
-| `cosmosdb` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.16.0 |
+| `cosmosdb` | latest | 3.11.18 | `azure-functions` 1.26.0, `azure-functions-logging` 0.17.3 |
 
 ## Updating the record
 
