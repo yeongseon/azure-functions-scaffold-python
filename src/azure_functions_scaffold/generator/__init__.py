@@ -344,6 +344,15 @@ def _collect_registered_function_names(project_root: Path) -> set[str]:
     return names
 
 
+def _extract_top_level_imported_names(source: str) -> set[str]:
+    return {
+        alias.asname or alias.name.split(".")[0]
+        for node in ast.iter_child_nodes(ast.parse(source))
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    }
+
+
 def _raise_on_function_name_collision(
     project_root: Path, new_module_content: str, *, context_label: str
 ) -> None:
@@ -352,11 +361,19 @@ def _raise_on_function_name_collision(
     (#420) -- rendering the candidate content first and inspecting its own
     top-level function names keeps this check accurate for every trigger's
     actual naming convention, without hardcoding each template's shape.
+
+    Also reject a function that would rebind a name its own module imports
+    (``func``, ``logging``, ``json``), which breaks the generated code at runtime.
     """
-    collisions = sorted(
-        _collect_registered_function_names(project_root)
-        & _extract_top_level_function_names(new_module_content)
-    )
+    function_names = _extract_top_level_function_names(new_module_content)
+    shadowed = sorted(function_names & _extract_top_level_imported_names(new_module_content))
+    if shadowed:
+        joined = ", ".join(shadowed)
+        raise ScaffoldError(
+            f"{context_label} would generate a function named {joined}, which shadows "
+            f"an import of the same name in the generated module. Choose a different name."
+        )
+    collisions = sorted(_collect_registered_function_names(project_root) & function_names)
     if collisions:
         joined = ", ".join(collisions)
         raise ScaffoldError(
