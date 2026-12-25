@@ -141,4 +141,4 @@ To test the distribution on TestPyPI:
 make publish-test
 ```
 
-PyPI releases are published only by the gated `publish-pypi.yml` workflow, started by the release tag.
+PyPI releases are published only by the gated `publish.yml` workflow, started by the release tag.

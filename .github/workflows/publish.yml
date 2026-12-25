@@ -182,9 +182,9 @@ jobs:
     # PyPI trusted publisher (OIDC) configuration must stay in sync with:
     #   Owner: yeongseon
     #   Repository: azure-functions-scaffold-python
-    #   Workflow filename: publish-pypi.yml
-    #   Environment: pypi
-    environment: pypi
+    #   Workflow filename: publish.yml
+    #   Environment: production
+    environment: production
     permissions:
       id-token: write
     steps:
@@ -252,7 +252,7 @@ jobs:
             echo "The GitHub Release for this tag may exist, but it is not proof of publication."
             echo
             echo "- Transient failure (runner, Azure deploy, PyPI outage): re-run the same unchanged tag with"
-            echo "  \`gh workflow run publish-pypi.yml --ref $RELEASE_TAG\`."
+            echo "  \`gh workflow run publish.yml --ref $RELEASE_TAG\`."
             echo "- Failure that needs a code or workflow change: fix forward on main and let the next"
             echo "  Release PR cut a new version. Never move or reuse a tag."
             echo "- Check the history at any time with \`make release-audit\` (the weekly"
