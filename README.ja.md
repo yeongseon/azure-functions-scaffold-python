@@ -20,7 +20,7 @@ python -m pip install azure-functions-scaffold
 ```
 
 Windows PowerShell では `.venv\Scripts\Activate.ps1` で有効化します。
-ソースチェックアウトではなく、公開済みの最新 **PyPI 0.9.1** で確認しました。
+ソースチェックアウトではなく、公開済みの最新 **PyPI 0.10.0** で確認しました。
 リポジトリの `main` には未リリースの変更が含まれるため、インストールした出力を確認してください。
 Python 3.10 では古いパッケージが解決されるため、サポートされるインタープリターを使用してください。
 
@@ -36,7 +36,7 @@ python -m pytest -q
 ```
 
 生成結果の概要: `http`、`strict`、Python `3.11`、`openapi, validation, doctor`。
-未変更の公開版スターターのテスト結果は **10 passed** です。
+未変更の公開版スターターのテスト結果は **15 passed** です。
 生成コマンドは依存関係をインストールせず、ホストも起動しません。
 プロジェクト名は英数字で始め、文字、数字、ハイフン、アンダースコアのみを使用します。
 オプションは `afs api new --help` で確認してください。プリセットと機能フラグは `afs api new` ではなく `afs advanced new --help` にあります。

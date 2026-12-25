@@ -22,7 +22,7 @@ python -m pip install azure-functions-scaffold
 ```
 
 On Windows activate with `.venv\Scripts\Activate.ps1` in PowerShell instead.
-Verified against the latest published **PyPI 0.9.1**, not a source checkout.
+Verified against the latest published **PyPI 0.10.0**, not a source checkout.
 Repository `main` contains unreleased changes; inspect your installed output.
 Python 3.10 resolves an older package; use a supported interpreter.
 
@@ -39,7 +39,7 @@ python -m pytest -q
 
 Expected summary: template `http`, preset `strict`, Python `3.11`, features
 `openapi, validation, doctor`. The unmodified published starter reports
-**10 passed**. Generation does not install dependencies or start a host.
+**15 passed**. Generation does not install dependencies or start a host.
 Project names must start with an alphanumeric character and contain only letters,
 numbers, hyphens or underscores. Use `afs api new --help` to inspect options;
 presets and feature flags belong to `afs advanced new --help`, not `afs api new`.
@@ -81,8 +81,8 @@ Expected HTTP **200**, `Content-Type: application/json`:
 {"status": "ok"}
 ```
 
-Rechecked with Python 3.11.15 and Core Tools 4.8.0 on port 7097 to avoid a port
-conflict. Without Core Tools, tests/imports can pass but HTTP execution remains
+Rechecked with PyPI 0.10.0, Python 3.11.18 and Core Tools 4.17.0 (linux-arm64,
+with an unofficial worker-module overlay) on a non-default port. Without Core Tools, tests/imports can pass but HTTP execution remains
 unverified. Local requests do not enforce function keys by default.
 The [Getting Started guide](docs/guide/getting-started.md) owns the full
 walkthrough, API URLs and verification boundaries.

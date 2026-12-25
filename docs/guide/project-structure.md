@@ -4,7 +4,7 @@ The CLI generates a clean, multi-layered directory structure based on the Azure 
 
 ### Tree View
 
-This abbreviated tree comes from PyPI 0.9.1 using
+This abbreviated tree comes from PyPI 0.10.0 using
 `afs api new my-api --python-version 3.11`. Package `__init__.py` files are
 omitted here, not absent from the generated project. Git and CI were not enabled.
 
@@ -43,7 +43,7 @@ my-api/
 
 Real projects were generated for **http, timer, queue, blob, servicebus,
 eventhub, cosmosdb, durable and ai**, each with minimal, standard and strict.
-All used PyPI 0.9.1 and target Python 3.11. This is a generation inventory, not
+All used PyPI 0.10.0 and target Python 3.11. This is a generation inventory, not
 proof that every service-backed worker was run against a host or Azure.
 
 | Output | HTTP | Other eight Blueprint templates |
@@ -111,6 +111,7 @@ import azure.functions as func
 from app.services.health_service import check_health
 
 health_blueprint = func.Blueprint()
+
 
 @health_blueprint.route(route="health", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
 def health(req: func.HttpRequest) -> func.HttpResponse:

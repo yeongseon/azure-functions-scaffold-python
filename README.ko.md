@@ -20,7 +20,7 @@ python -m pip install azure-functions-scaffold
 ```
 
 Windows PowerShell에서는 `.venv\Scripts\Activate.ps1`로 활성화하세요.
-소스 체크아웃이 아니라 게시된 최신 **PyPI 0.9.1**로 확인했습니다.
+소스 체크아웃이 아니라 게시된 최신 **PyPI 0.10.0**로 확인했습니다.
 저장소 `main`에는 미출시 변경이 포함되어 있으니 설치된 출력을 직접 확인하세요.
 Python 3.10에서는 이전 버전의 패키지가 설치되므로 지원되는 인터프리터를 사용하세요.
 
@@ -36,7 +36,7 @@ python -m pytest -q
 ```
 
 생성 요약: `http`, `strict`, Python `3.11`, `openapi, validation, doctor`.
-수정하지 않은 게시 스타터의 테스트 결과는 **10 passed**입니다.
+수정하지 않은 게시 스타터의 테스트 결과는 **15 passed**입니다.
 생성 명령은 의존성을 설치하거나 호스트를 시작하지 않습니다.
 프로젝트 이름은 영숫자로 시작하고 문자, 숫자, 하이픈, 밑줄만 포함해야 합니다.
 `afs api new --help`로 옵션을 확인하세요. 프리셋과 기능 플래그는 `afs api new`가 아니라 `afs advanced new --help`에서 확인합니다.
