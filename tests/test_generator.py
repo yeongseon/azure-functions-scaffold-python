@@ -97,6 +97,23 @@ def test_add_function_rejects_invalid_names(tmp_path: Path, function_name: str) 
         add_function(project_root=project_root, trigger="http", function_name=function_name)
 
 
+@pytest.mark.parametrize(
+    ("trigger", "function_name"),
+    [("http", "func"), ("timer", "logging"), ("ai", "json")],
+)
+def test_add_function_rejects_names_that_shadow_imports(
+    tmp_path: Path, trigger: str, function_name: str
+) -> None:
+    project_root = scaffold_project("sample-api", tmp_path)
+    before = (project_root / "function_app.py").read_text(encoding="utf-8")
+
+    with pytest.raises(ScaffoldError, match="shadows an import"):
+        add_function(project_root=project_root, trigger=trigger, function_name=function_name)
+
+    assert not (project_root / "app" / "functions" / f"{function_name}.py").exists()
+    assert (project_root / "function_app.py").read_text(encoding="utf-8") == before
+
+
 def test_add_function_rejects_existing_module(tmp_path: Path) -> None:
     project_root = scaffold_project("sample", tmp_path)
     add_function(project_root=project_root, trigger="http", function_name="sync-data")
