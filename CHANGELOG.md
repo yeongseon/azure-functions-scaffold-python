@@ -1,6 +1,13 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [0.10.1](https://github.com/yeongseon/azure-functions-scaffold-python/compare/v0.10.0...v0.10.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **cli:** reject function names that shadow a generated module's imports ([#632](https://github.com/yeongseon/azure-functions-scaffold-python/issues/632)) ([2c5ee3f](https://github.com/yeongseon/azure-functions-scaffold-python/commit/2c5ee3fec392ed0c0c131424f75ae929a7ae0a4c)), closes [#631](https://github.com/yeongseon/azure-functions-scaffold-python/issues/631)
+
 ## [0.10.0](https://github.com/yeongseon/azure-functions-scaffold-python/compare/v0.9.1...v0.10.0) (2026-12-25)
 
 
