@@ -202,6 +202,9 @@ def run_scaffold(
     except ScaffoldError as exc:
         typer.secho(str(exc), fg=typer.colors.RED)
         raise typer.Exit(code=1) from exc
+    except OSError as exc:
+        typer.secho(f"Cannot write the project: {exc}", fg=typer.colors.RED)
+        raise typer.Exit(code=1) from exc
 
     _print_success_message(project_path, template_name, options)
 
@@ -297,7 +300,7 @@ def _run_add(
                 typer.echo(line)
             return
         created = create()
-    except ScaffoldError as exc:
+    except (ScaffoldError, OSError) as exc:
         if legacy:
             typer.echo(f"Error: {exc}", err=True)
         else:

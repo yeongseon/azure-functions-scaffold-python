@@ -25,7 +25,7 @@ from typing import Literal, overload
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from azure_functions_scaffold.errors import ScaffoldError
-from azure_functions_scaffold.filesystem import expansion_root
+from azure_functions_scaffold.filesystem import expansion_root, is_windows_device_name
 from azure_functions_scaffold.generator.function_app import (
     FUNCTION_IMPORT_MARKER,
     FUNCTION_REGISTRATION_MARKER,
@@ -414,6 +414,8 @@ def _normalize_function_name(function_name: str) -> str:
     normalized = function_name.strip()
     if not normalized:
         raise ScaffoldError("Function name must not be empty.")
+    if "/" in normalized or "\\" in normalized:
+        raise ScaffoldError(f"Function name '{function_name}' must not contain path separators.")
 
     module_name = re.sub(r"[^a-zA-Z0-9]+", "_", normalized).strip("_").lower()
     if not module_name:
@@ -434,6 +436,12 @@ def _normalize_function_name(function_name: str) -> str:
         raise ScaffoldError(
             f"Function name '{function_name}' resolves to a reserved Python "
             f"keyword ('{module_name}'). Choose a different name."
+        )
+
+    if is_windows_device_name(module_name):
+        raise ScaffoldError(
+            f"Function name '{function_name}' resolves to a reserved Windows device name "
+            f"('{module_name}'). Choose a different name."
         )
 
     return module_name
