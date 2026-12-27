@@ -12,7 +12,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 import typer
 
 from azure_functions_scaffold.errors import ScaffoldError
-from azure_functions_scaffold.filesystem import resolve_path
+from azure_functions_scaffold.filesystem import is_windows_device_name, resolve_path
 from azure_functions_scaffold.generator.pyproject import _compute_requirements_txt
 from azure_functions_scaffold.models import ProjectOptions, TemplateContext, TemplateSpec
 from azure_functions_scaffold.packages import AZURE_FUNCTIONS_SPECS, SUPPORTED_PACKAGES
@@ -279,6 +279,11 @@ def validate_project_name(project_name: str) -> str:
         raise ScaffoldError(
             "Project name must start and end with a letter or number and contain only "
             "letters, numbers, hyphens, or underscores."
+        )
+    if is_windows_device_name(normalized_name):
+        raise ScaffoldError(
+            f"Project name '{normalized_name}' is a reserved Windows device name. "
+            "Choose a different name."
         )
 
     return normalized_name

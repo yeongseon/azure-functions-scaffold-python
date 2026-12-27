@@ -3,6 +3,15 @@ from pathlib import Path
 
 from azure_functions_scaffold.errors import ScaffoldError
 
+_WINDOWS_DEVICE_NAMES = frozenset(
+    ("con", "prn", "aux", "nul", *(f"{p}{n}" for p in ("com", "lpt") for n in range(1, 10)))
+)
+
+
+def is_windows_device_name(name: str) -> bool:
+    """Return True if Windows cannot use *name* as a file or directory name."""
+    return name.lower() in _WINDOWS_DEVICE_NAMES
+
 
 def resolve_path(path: Path) -> Path:
     try:
