@@ -1,6 +1,13 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [0.10.2](https://github.com/yeongseon/azure-functions-scaffold-python/compare/v0.10.1...v0.10.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **cli:** reject unusable names and report write failures without a traceback ([#636](https://github.com/yeongseon/azure-functions-scaffold-python/issues/636)) ([3450944](https://github.com/yeongseon/azure-functions-scaffold-python/commit/34509446590f08a7e35a5ba4ebd12412be9e0742))
+
 ## [0.10.1](https://github.com/yeongseon/azure-functions-scaffold-python/compare/v0.10.0...v0.10.1) (2026-12-25)
 
 
